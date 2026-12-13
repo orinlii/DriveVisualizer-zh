@@ -18,15 +18,15 @@
 
     <Page.Resources>
         <MenuFlyout x:Key="MapMenu" Opening="RowMenu_Opening">
-            <MenuFlyoutItem Text="Open" Click="Menu_Open" />
-            <MenuFlyoutItem Text="Show in Explorer" Click="Menu_Reveal" />
-            <MenuFlyoutItem Text="Copy path" Click="Menu_CopyPath" />
-            <MenuFlyoutItem Tag="refresh" Text="Refresh this folder" Click="Menu_RefreshFolder" />
+            <MenuFlyoutItem Text="打开" Click="Menu_Open" />
+            <MenuFlyoutItem Text="在资源管理器中显示" Click="Menu_Reveal" />
+            <MenuFlyoutItem Text="复制路径" Click="Menu_CopyPath" />
+            <MenuFlyoutItem Tag="refresh" Text="只刷新这个文件夹" Click="Menu_RefreshFolder" />
             <MenuFlyoutSeparator />
-            <MenuFlyoutItem Tag="compress" Text="Compress and delete original" Click="Menu_Compress" />
+            <MenuFlyoutItem Tag="compress" Text="压缩成 zip 并删除原文件" Click="Menu_Compress" />
             <MenuFlyoutSeparator />
-            <MenuFlyoutItem Text="Delete (Recycle Bin)" Click="Menu_Recycle" />
-            <MenuFlyoutItem Text="Delete permanently" Click="Menu_DeletePermanent" />
+            <MenuFlyoutItem Text="删除（放进回收站）" Click="Menu_Recycle" />
+            <MenuFlyoutItem Text="永久删除" Click="Menu_DeletePermanent" />
         </MenuFlyout>
     </Page.Resources>
 
@@ -65,80 +65,80 @@
                     <Button Style="{StaticResource AccentButtonStyle}" MinWidth="76" Margin="4,0,2,0"
                             Content="{x:Bind ViewModel.ScanButtonText, Mode=OneWay}"
                             Command="{x:Bind ViewModel.ToggleScanCommand}"
-                            ToolTipService.ToolTip="Scan the selected target; while scanning, stops and keeps the partial results" />
+                            ToolTipService.ToolTip="扫描所选的盘或文件夹；扫描进行中时点它会停止，并保留已经扫到的部分" />
                 </AppBarElementContainer>
                 <AppBarElementContainer VerticalContentAlignment="Center">
                     <ProgressRing Width="20" Height="20" Margin="0,0,2,0" IsActive="{x:Bind ViewModel.IsScanning, Mode=OneWay}" />
                 </AppBarElementContainer>
-                <AppBarButton x:Name="DriveInfoButton" Label="Drive info" Click="DriveInfo_Click"
-                              ToolTipService.ToolTip="Model, partitions, capacity, and S.M.A.R.T. health for the drive behind the current target">
+                <AppBarButton x:Name="DriveInfoButton" Label="硬盘信息" Click="DriveInfo_Click"
+                              ToolTipService.ToolTip="查看这个盘所在硬盘的型号、分区、容量和健康状况">
                     <AppBarButton.Icon><FontIcon Glyph="&#xEDA2;" /></AppBarButton.Icon>
                 </AppBarButton>
                 <AppBarSeparator />
-                <AppBarButton x:Name="ViewButton" Label="Treemap"
-                              ToolTipService.ToolTip="Visualization style">
+                <AppBarButton x:Name="ViewButton" Label="方块图"
+                              ToolTipService.ToolTip="切换可视化方式">
                     <AppBarButton.Icon><FontIcon Glyph="&#xF0E2;" /></AppBarButton.Icon>
                     <AppBarButton.Flyout>
                         <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                            <ToggleMenuFlyoutItem x:Name="ViewTreemapItem" Text="Treemap" Tag="0" Click="ViewMode_Click" />
-                            <ToggleMenuFlyoutItem x:Name="ViewSunburstItem" Text="Sunburst" Tag="1" Click="ViewMode_Click" />
-                            <ToggleMenuFlyoutItem x:Name="ViewIcicleItem" Text="Icicle" Tag="2" Click="ViewMode_Click" />
+                            <ToggleMenuFlyoutItem x:Name="ViewTreemapItem" Text="方块图（面积越大占得越多）" Tag="0" Click="ViewMode_Click" />
+                            <ToggleMenuFlyoutItem x:Name="ViewSunburstItem" Text="环形图（一圈一圈）" Tag="1" Click="ViewMode_Click" />
+                            <ToggleMenuFlyoutItem x:Name="ViewIcicleItem" Text="冰柱图（一层一层）" Tag="2" Click="ViewMode_Click" />
                             <MenuFlyoutSeparator />
-                            <ToggleMenuFlyoutItem x:Name="LayoutBelowItem" Text="Map below" Click="LayoutMode_Click" />
-                            <ToggleMenuFlyoutItem x:Name="LayoutBesideItem" Text="Map beside" Click="LayoutMode_Click" />
+                            <ToggleMenuFlyoutItem x:Name="LayoutBelowItem" Text="图放在下方" Click="LayoutMode_Click" />
+                            <ToggleMenuFlyoutItem x:Name="LayoutBesideItem" Text="图放在右侧" Click="LayoutMode_Click" />
                         </MenuFlyout>
                     </AppBarButton.Flyout>
                 </AppBarButton>
-                <AppBarButton x:Name="FilterButton" Label="Filter"
-                              ToolTipService.ToolTip="Show or hide categories; cleanup-candidates-only mode">
+                <AppBarButton x:Name="FilterButton" Label="筛选"
+                              ToolTipService.ToolTip="显示或隐藏某些类别；也可以切到“只看可以清理的东西”">
                     <AppBarButton.Icon><FontIcon Glyph="&#xE71C;" /></AppBarButton.Icon>
                 </AppBarButton>
-                <AppBarButton Label="Report">
+                <AppBarButton Label="报告">
                     <AppBarButton.Icon><FontIcon Glyph="&#xE9F9;" /></AppBarButton.Icon>
                     <AppBarButton.Flyout>
                         <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                            <MenuFlyoutItem Text="What changed since last scan" Click="Report_Diff" />
-                            <MenuFlyoutItem Text="Size history…" Click="Report_History" />
+                            <MenuFlyoutItem Text="自上次扫描以来变了什么" Click="Report_Diff" />
+                            <MenuFlyoutItem Text="大小历史（看长期趋势）…" Click="Report_History" />
                             <MenuFlyoutSeparator />
-                            <MenuFlyoutItem Text="Export HTML report…" Click="Report_Export" />
-                            <MenuFlyoutItem Text="Compare with a snapshot file…" Click="Report_Compare" />
+                            <MenuFlyoutItem Text="导出 HTML 报告…" Click="Report_Export" />
+                            <MenuFlyoutItem Text="和某个快照文件对比…" Click="Report_Compare" />
                             <MenuFlyoutSeparator />
-                            <MenuFlyoutItem Text="Save snapshot as…" Click="Report_SaveSnapshot" />
+                            <MenuFlyoutItem Text="把当前结果另存为快照…" Click="Report_SaveSnapshot" />
                         </MenuFlyout>
                     </AppBarButton.Flyout>
                 </AppBarButton>
                 <CommandBar.SecondaryCommands>
-                    <AppBarButton Label="Columns">
+                    <AppBarButton Label="列">
                         <AppBarButton.Icon><FontIcon Glyph="&#xE8A9;" /></AppBarButton.Icon>
                         <AppBarButton.Flyout>
                             <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                                <ToggleMenuFlyoutItem Text="% of parent" IsChecked="{x:Bind ViewModel.Prefs.ShowPercent, Mode=TwoWay}" />
-                                <ToggleMenuFlyoutItem Text="Size" IsChecked="{x:Bind ViewModel.Prefs.ShowSize, Mode=TwoWay}" />
-                                <ToggleMenuFlyoutItem Text="Change" IsChecked="{x:Bind ViewModel.Prefs.ShowChange, Mode=TwoWay}" />
-                                <ToggleMenuFlyoutItem Text="Files" IsChecked="{x:Bind ViewModel.Prefs.ShowFiles, Mode=TwoWay}" />
-                                <ToggleMenuFlyoutItem Text="Modified" IsChecked="{x:Bind ViewModel.Prefs.ShowModified, Mode=TwoWay}" />
+                                <ToggleMenuFlyoutItem Text="占上一级目录的比例" IsChecked="{x:Bind ViewModel.Prefs.ShowPercent, Mode=TwoWay}" />
+                                <ToggleMenuFlyoutItem Text="大小" IsChecked="{x:Bind ViewModel.Prefs.ShowSize, Mode=TwoWay}" />
+                                <ToggleMenuFlyoutItem Text="变化（对比上次扫描）" IsChecked="{x:Bind ViewModel.Prefs.ShowChange, Mode=TwoWay}" />
+                                <ToggleMenuFlyoutItem Text="文件数" IsChecked="{x:Bind ViewModel.Prefs.ShowFiles, Mode=TwoWay}" />
+                                <ToggleMenuFlyoutItem Text="最后修改时间" IsChecked="{x:Bind ViewModel.Prefs.ShowModified, Mode=TwoWay}" />
                             </MenuFlyout>
                         </AppBarButton.Flyout>
                     </AppBarButton>
-                    <AppBarToggleButton x:Name="WatchToggle" Label="Watch for changes" Click="WatchToggle_Click"
-                                        AutomationProperties.Name="Watch for changes"
-                                        ToolTipService.ToolTip="Auto-refresh scanned folders when files change on disk">
+                    <AppBarToggleButton x:Name="WatchToggle" Label="监视变化" Click="WatchToggle_Click"
+                                        AutomationProperties.Name="监视变化"
+                                        ToolTipService.ToolTip="打开后，磁盘上的文件一变，就自动刷新已扫描的文件夹">
                         <AppBarToggleButton.Icon><FontIcon x:Name="WatchIcon" Glyph="&#xE7B3;" /></AppBarToggleButton.Icon>
                     </AppBarToggleButton>
                 </CommandBar.SecondaryCommands>
             </CommandBar>
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" HorizontalAlignment="Right">
                 <ToggleButton x:Name="McpToggle" Click="McpToggle_Click" Padding="8,5" MinHeight="32"
-                              AutomationProperties.Name="AI agent (MCP)"
-                              ToolTipService.ToolTip="In-app MCP server — lets an AI agent scan, read history, and check drive health (read-only)">
+                              AutomationProperties.Name="AI 助手接口"
+                              ToolTipService.ToolTip="内置的只读接口：打开后，AI 助手可以读你的扫描结果、历史和硬盘健康状况，不能删改任何文件">
                     <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                         <Ellipse x:Name="McpStatusDot" Width="9" Height="9" Fill="Gray" />
-                        <TextBlock Text="AI agent (MCP)" FontSize="13" />
+                        <TextBlock Text="AI 助手接口" FontSize="13" />
                     </StackPanel>
                 </ToggleButton>
                 <Button x:Name="SettingsButton" Padding="9,6" VerticalAlignment="Center"
-                        AutomationProperties.Name="Settings"
-                        Click="Settings_Click" ToolTipService.ToolTip="Settings">
+                        AutomationProperties.Name="设置"
+                        Click="Settings_Click" ToolTipService.ToolTip="设置">
                     <FontIcon x:Name="SettingsIcon" FontSize="15" />
                 </Button>
             </StackPanel>
@@ -154,13 +154,13 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Text="Name" Style="{ThemeResource CaptionTextBlockStyle}" />
-            <TextBlock Grid.Column="1" Width="140" Text="% of parent" Style="{ThemeResource CaptionTextBlockStyle}" Visibility="{x:Bind ViewModel.Prefs.ShowPercent, Mode=OneWay}" />
-            <TextBlock Grid.Column="2" Width="{x:Bind ViewModel.Prefs.SizeColumnWidth, Mode=OneWay}" Text="Size" TextAlignment="Right" Style="{ThemeResource CaptionTextBlockStyle}" Visibility="{x:Bind ViewModel.Prefs.ShowSize, Mode=OneWay}" />
-            <TextBlock Grid.Column="3" Width="{x:Bind ViewModel.Prefs.ChangeColumnWidth, Mode=OneWay}" Text="Change" TextAlignment="Right" Style="{ThemeResource CaptionTextBlockStyle}" Visibility="{x:Bind ViewModel.Prefs.ShowChange, Mode=OneWay}"
+            <TextBlock Grid.Column="0" Text="名称" Style="{ThemeResource CaptionTextBlockStyle}" />
+            <TextBlock Grid.Column="1" Width="140" Text="占上一级比例" Style="{ThemeResource CaptionTextBlockStyle}" Visibility="{x:Bind ViewModel.Prefs.ShowPercent, Mode=OneWay}" />
+            <TextBlock Grid.Column="2" Width="{x:Bind ViewModel.Prefs.SizeColumnWidth, Mode=OneWay}" Text="大小" TextAlignment="Right" Style="{ThemeResource CaptionTextBlockStyle}" Visibility="{x:Bind ViewModel.Prefs.ShowSize, Mode=OneWay}" />
+            <TextBlock Grid.Column="3" Width="{x:Bind ViewModel.Prefs.ChangeColumnWidth, Mode=OneWay}" Text="变化" TextAlignment="Right" Style="{ThemeResource CaptionTextBlockStyle}" Visibility="{x:Bind ViewModel.Prefs.ShowChange, Mode=OneWay}"
                        ToolTipService.ToolTip="{x:Bind ViewModel.ChangeBaselineText, Mode=OneWay}" />
-            <TextBlock Grid.Column="4" Width="80" Text="Files" TextAlignment="Right" Style="{ThemeResource CaptionTextBlockStyle}" Visibility="{x:Bind ViewModel.Prefs.ShowFiles, Mode=OneWay}" />
-            <TextBlock Grid.Column="5" Width="140" Text="Modified" TextAlignment="Right" Style="{ThemeResource CaptionTextBlockStyle}" Visibility="{x:Bind ViewModel.Prefs.ShowModified, Mode=OneWay}" />
+            <TextBlock Grid.Column="4" Width="80" Text="文件数" TextAlignment="Right" Style="{ThemeResource CaptionTextBlockStyle}" Visibility="{x:Bind ViewModel.Prefs.ShowFiles, Mode=OneWay}" />
+            <TextBlock Grid.Column="5" Width="140" Text="最后修改" TextAlignment="Right" Style="{ThemeResource CaptionTextBlockStyle}" Visibility="{x:Bind ViewModel.Prefs.ShowModified, Mode=OneWay}" />
         </Grid>
 
         <!-- Directory tree (flattened, virtualized) -->
@@ -183,15 +183,15 @@
                     <Grid Background="Transparent">
                         <Grid.ContextFlyout>
                             <MenuFlyout Opening="RowMenu_Opening">
-                                <MenuFlyoutItem Text="Open" Click="Menu_Open" />
-                                <MenuFlyoutItem Text="Show in Explorer" Click="Menu_Reveal" />
-                                <MenuFlyoutItem Text="Copy path" Click="Menu_CopyPath" />
-                                <MenuFlyoutItem Tag="refresh" Text="Refresh this folder" Click="Menu_RefreshFolder" />
+                                <MenuFlyoutItem Text="打开" Click="Menu_Open" />
+                                <MenuFlyoutItem Text="在资源管理器中显示" Click="Menu_Reveal" />
+                                <MenuFlyoutItem Text="复制路径" Click="Menu_CopyPath" />
+                                <MenuFlyoutItem Tag="refresh" Text="只刷新这个文件夹" Click="Menu_RefreshFolder" />
                                 <MenuFlyoutSeparator />
-                                <MenuFlyoutItem Tag="compress" Text="Compress and delete original" Click="Menu_Compress" />
+                                <MenuFlyoutItem Tag="compress" Text="压缩成 zip 并删除原文件" Click="Menu_Compress" />
                                 <MenuFlyoutSeparator />
-                                <MenuFlyoutItem Text="Delete (Recycle Bin)" Click="Menu_Recycle" />
-                                <MenuFlyoutItem Text="Delete permanently" Click="Menu_DeletePermanent" />
+                                <MenuFlyoutItem Text="删除（放进回收站）" Click="Menu_Recycle" />
+                                <MenuFlyoutItem Text="永久删除" Click="Menu_DeletePermanent" />
                             </MenuFlyout>
                         </Grid.ContextFlyout>
                         <Grid.ColumnDefinitions>
@@ -203,18 +203,28 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="{x:Bind Indent}" Spacing="4">
-                            <Button
+                        <Grid Grid.Column="0" Margin="{x:Bind Indent}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0"
                                 Width="24" Height="24" Padding="0"
                                 Background="Transparent" BorderThickness="0"
+                                VerticalAlignment="Center"
                                 IsHitTestVisible="{x:Bind HasChildren, Mode=OneWay}"
                                 Click="Chevron_Click">
                                 <FontIcon Glyph="{x:Bind ChevronGlyph, Mode=OneWay}" FontSize="10" />
                             </Button>
-                            <FontIcon Glyph="{x:Bind IconGlyph}" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                            <FontIcon Glyph="{x:Bind Badge, Mode=OneWay}" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center" />
-                        </StackPanel>
+                            <FontIcon Grid.Column="1" Glyph="{x:Bind IconGlyph}" FontSize="14" Margin="4,0" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="2" Orientation="Vertical" VerticalAlignment="Center" Margin="4,0">
+                                <TextBlock Text="{x:Bind DisplayName}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind NoteTooltip}" />
+                                <TextBlock Text="{x:Bind NoteText}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" Visibility="{x:Bind NoteVisibility}" />
+                            </StackPanel>
+                            <FontIcon Grid.Column="3" Glyph="{x:Bind Badge, Mode=OneWay}" FontSize="10" Margin="4,0,0,0" Foreground="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center" />
+                        </Grid>
 
                         <StackPanel Grid.Column="1" Width="140" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
                                     Visibility="{x:Bind Prefs.ShowPercent, Mode=OneWay}">
@@ -299,7 +309,7 @@
                         Click="ZoomOut_Click">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <FontIcon x:Name="ZoomOutIcon" FontSize="13" />
-                            <TextBlock Text="Zoom out" />
+                            <TextBlock Text="返回上一级" />
                         </StackPanel>
                     </Button>
                     <Border
@@ -314,11 +324,11 @@
                     HorizontalAlignment="Right" VerticalAlignment="Bottom"
                     Margin="0,0,10,10">
                     <Button x:Name="ZoomInButton" Padding="7" Click="ZoomIn_Click"
-                            ToolTipService.ToolTip="Zoom into the selected folder (or double-click the map)">
+                            ToolTipService.ToolTip="放大到选中的文件夹（也可以双击图里的方块）">
                         <FontIcon x:Name="ZoomInIcon" FontSize="14" />
                     </Button>
                     <Button x:Name="ZoomOutSmallButton" Padding="7" Click="ZoomOut_Click"
-                            ToolTipService.ToolTip="Zoom out one level (Esc)">
+                            ToolTipService.ToolTip="返回上一级（按 Esc 键）">
                         <FontIcon x:Name="ZoomOutSmallIcon" FontSize="14" />
                     </Button>
                 </StackPanel>

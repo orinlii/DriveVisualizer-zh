@@ -5,13 +5,18 @@
   <Package
       Name="DriveVisualizer"
       Manufacturer="Gus Catalano"
-      Version="1.0.1"
+      Version="1.0.2"
+      Language="2052"
       UpgradeCode="7f1c2f7e-9b1a-4c93-a2c4-d3b8e1c0aa42"
       Scope="perMachine"
       Compressed="yes">
 
-    <MajorUpgrade DowngradeErrorMessage="A newer version of DriveVisualizer is already installed." />
+    <MajorUpgrade DowngradeErrorMessage="已经安装了更新版本的 DriveVisualizer。" />
     <MediaTemplate EmbedCab="yes" />
+
+    <!-- 应用图标：开始菜单快捷方式、"已安装的应用"列表都用它 -->
+    <Icon Id="AppIcon" SourceFile="$(var.PublishDir)\AppIcon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="DriveVisualizer">
@@ -24,7 +29,8 @@
         <Shortcut
             Id="AppShortcut"
             Name="DriveVisualizer"
-            Description="See what's eating your disk"
+            Description="看清是什么在吃掉你的硬盘（中文版）"
+            Icon="AppIcon"
             Target="[INSTALLFOLDER]DriveVisualizer.App.exe"
             WorkingDirectory="INSTALLFOLDER" />
         <RegistryValue Root="HKCU" Key="Software\DriveVisualizer" Name="installed" Type="integer" Value="1" KeyPath="yes" />

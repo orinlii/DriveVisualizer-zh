@@ -85,7 +85,7 @@ public sealed partial class MainPage : Page
             filterMenu.Items.Add(item);
         }
         filterMenu.Items.Add(new Microsoft.UI.Xaml.Controls.MenuFlyoutSeparator());
-        var cleanupItem = new Microsoft.UI.Xaml.Controls.ToggleMenuFlyoutItem { Text = "Cleanup candidates only" };
+        var cleanupItem = new Microsoft.UI.Xaml.Controls.ToggleMenuFlyoutItem { Text = "只显示可以清理的东西" };
         cleanupItem.Click += (_, _) =>
         {
             ViewModel.CleanupCandidatesOnly = cleanupItem.IsChecked;
@@ -179,7 +179,7 @@ public sealed partial class MainPage : Page
     // ---------- Toolbar ----------
 
     /// <summary>Sentinel row at the bottom of the target dropdown that opens the folder picker.</summary>
-    public const string BrowseSentinel = "Select a folder…";
+    public const string BrowseSentinel = "选择文件夹…";
 
     private string? _lastRealTarget;
 
@@ -211,7 +211,7 @@ public sealed partial class MainPage : Page
         }
         catch (Exception ex)
         {
-            ViewModel.StatusText = $"Could not open folder picker: {ex.Message}";
+            ViewModel.StatusText = $"无法打开文件夹选择器：{ex.Message}";
         }
     }
 
@@ -230,7 +230,12 @@ public sealed partial class MainPage : Page
 
     private void UpdateViewButton()
     {
-        ViewButton.Label = _vizMode.ToString();
+        ViewButton.Label = _vizMode switch
+        {
+            VizMode.Sunburst => "环形图",
+            VizMode.Icicle => "冰柱图",
+            _ => "方块图",
+        };
         ViewTreemapItem.IsChecked = _vizMode == VizMode.Treemap;
         ViewSunburstItem.IsChecked = _vizMode == VizMode.Sunburst;
         ViewIcicleItem.IsChecked = _vizMode == VizMode.Icicle;
@@ -270,17 +275,17 @@ public sealed partial class MainPage : Page
         string body = details is not null
             ? BuildDriveInfoText(details)
             : string.IsNullOrWhiteSpace(target)
-                ? "Pick a drive or folder first."
-                : "No local drive details available for this target.";
+                ? "请先选择一个盘或文件夹。"
+                : "这个位置没有可用的本地硬盘信息。";
         object content = details is null
             ? new TextBlock { Text = body, FontSize = 13 }
             : BuildDriveInfoView(details);
         var dialog = new ContentDialog
         {
-            Title = "Drive info",
+            Title = "硬盘信息",
             Content = new ScrollViewer { Content = content, MaxHeight = 560 },
-            PrimaryButtonText = "Copy",
-            CloseButtonText = "Close",
+            PrimaryButtonText = "复制",
+            CloseButtonText = "关闭",
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = XamlRoot,
         };
@@ -290,7 +295,7 @@ public sealed partial class MainPage : Page
             var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
             package.SetText(body);
             Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
-            dialog.PrimaryButtonText = "Copied ✓";
+            dialog.PrimaryButtonText = "已复制 ✓";
         };
         await dialog.ShowAsync();
     }
@@ -301,37 +306,37 @@ public sealed partial class MainPage : Page
         double usedPct = d.TotalBytes > 0 ? 100.0 * used / d.TotalBytes : 0;
         var lines = new List<string>
         {
-            $"Volume     {d.Root}  {(string.IsNullOrEmpty(d.VolumeLabel) ? "(no label)" : d.VolumeLabel)}",
-            $"Filesystem {d.FileSystem}   cluster {d.ClusterSize:N0} B",
-            $"Capacity   {ByteFormatter.Format(d.TotalBytes)}",
-            $"Used       {ByteFormatter.Format(used)}  ({usedPct:F1}%)",
-            $"Free       {ByteFormatter.Format(d.FreeBytes)}",
+            $"分区       {d.Root}  {(string.IsNullOrEmpty(d.VolumeLabel) ? "（无卷标）" : d.VolumeLabel)}",
+            $"文件系统   {d.FileSystem}   簇大小 {d.ClusterSize:N0} B",
+            $"总容量     {ByteFormatter.Format(d.TotalBytes)}",
+            $"已用       {ByteFormatter.Format(used)}  ({usedPct:F1}%)",
+            $"可用       {ByteFormatter.Format(d.FreeBytes)}",
         };
         if (d.Model is not null)
-            lines.Add($"Disk       {d.Model}");
+            lines.Add($"硬盘型号   {d.Model}");
         if (d.MediaType is not null)
-            lines.Add($"Media      {d.MediaType}{(d.SpindleSpeedRpm is { } rpm ? $" ({rpm:N0} rpm)" : "")}");
+            lines.Add($"介质类型   {d.MediaType}{(d.SpindleSpeedRpm is { } rpm ? $" ({rpm:N0} 转/分)" : "")}");
         if (d.BusType is not null)
-            lines.Add($"Bus        {d.BusType}");
+            lines.Add($"接口类型   {d.BusType}");
         if (d.SerialNumber is { Length: > 0 })
-            lines.Add($"Serial     {d.SerialNumber}");
+            lines.Add($"序列号     {d.SerialNumber}");
         if (d.FirmwareVersion is { Length: > 0 })
-            lines.Add($"Firmware   {d.FirmwareVersion}");
+            lines.Add($"固件版本   {d.FirmwareVersion}");
         if (d.LogicalSectorSize is { } ls && d.PhysicalSectorSize is { } ps)
-            lines.Add($"Sectors    {ls:N0} B logical / {ps:N0} B physical");
+            lines.Add($"扇区大小   逻辑 {ls:N0} B / 物理 {ps:N0} B");
         if (d.Health is not null)
-            lines.Add($"Health     {d.Health}");
+            lines.Add($"健康状况   {d.Health}");
 
         if (d.Partitions.Count > 0)
         {
             lines.Add("");
-            lines.Add($"Partitions ({d.Partitions.Count})");
+            lines.Add($"分区列表（{d.Partitions.Count} 个）");
             foreach (var p in d.Partitions)
             {
                 string letter = p.DriveLetter is { } l ? $"{l}:" : "  ";
                 string name = p.VolumeLabel is { Length: > 0 } ? $"\"{p.VolumeLabel}\" " : "";
                 string fs = p.FileSystem is not null ? $"{p.FileSystem}, " : "";
-                string flags = p.IsBoot ? "  · boot" : p.IsSystem ? "  · system" : "";
+                string flags = p.IsBoot ? "  · 启动分区" : p.IsSystem ? "  · 系统分区" : "";
                 lines.Add($"  #{p.Number} {letter} {name}{p.TypeName} ({fs}{ByteFormatter.Format(p.SizeBytes)}){flags}");
             }
         }
@@ -339,25 +344,25 @@ public sealed partial class MainPage : Page
         lines.Add("");
         if (d.Smart is { } sm)
         {
-            lines.Add($"S.M.A.R.T.  ({sm.Source})");
-            lines.Add($"Status     {(sm.CriticalWarning is null ? "OK — no critical warnings" : $"⚠ {sm.CriticalWarning}")}");
+            lines.Add($"S.M.A.R.T.  （{sm.Source}）");
+            lines.Add($"状态       {(sm.CriticalWarning is null ? "正常 — 没有严重警告" : $"⚠ {sm.CriticalWarning}")}");
             if (sm.TemperatureC is { } t)
-                lines.Add($"Temp       {t} °C{(sm.TemperatureMaxC is { } tmax ? $"  (max recorded {tmax} °C)" : "")}");
+                lines.Add($"温度       {t} °C{(sm.TemperatureMaxC is { } tmax ? $"  （最高记录 {tmax} °C）" : "")}");
             if (sm.WearPercent is { } w)
-                lines.Add($"Wear       {w}% used{(sm.SparePercent is { } sp ? $"  ·  spare {sp}%" : "")}");
+                lines.Add($"磨损       已用 {w}%{(sm.SparePercent is { } sp ? $"  ·  备用空间 {sp}%" : "")}");
             if (sm.PowerOnHours is { } h)
-                lines.Add($"Power-on   {h:N0} h  (~{h / 24:N0} days)");
+                lines.Add($"通电时间   {h:N0} 小时（约 {h / 24:N0} 天）");
             if (sm.PowerCycles is { } cyc)
-                lines.Add($"Cycles     {cyc:N0} power-on{(sm.UnsafeShutdowns is { } us ? $"  ·  {us:N0} unsafe shutdowns" : "")}");
+                lines.Add($"通电次数   {cyc:N0} 次{(sm.UnsafeShutdowns is { } us ? $"  ·  异常关机 {us:N0} 次" : "")}");
             if (sm.DataWrittenBytes is { } dw)
-                lines.Add($"Written    {ByteFormatter.Format(dw)} lifetime{(sm.DataReadBytes is { } dr ? $"  ·  read {ByteFormatter.Format(dr)}" : "")}");
+                lines.Add($"累计写入   {ByteFormatter.Format(dw)}{(sm.DataReadBytes is { } dr ? $"  ·  读取 {ByteFormatter.Format(dr)}" : "")}");
             if (sm.MediaErrors is { } me)
-                lines.Add($"Media errs {me:N0}");
+                lines.Add($"介质错误   {me:N0} 个");
         }
         else
         {
-            lines.Add("S.M.A.R.T. counters unavailable for this disk");
-            lines.Add("(USB enclosures hide them; running as administrator may help)");
+            lines.Add("这块硬盘读不到 S.M.A.R.T. 指标");
+            lines.Add("（USB 硬盘盒会把这些指标屏蔽掉；以管理员身份运行可能有帮助）");
         }
 
         return string.Join("\n", lines);
@@ -411,7 +416,7 @@ public sealed partial class MainPage : Page
         var title = new StackPanel { Spacing = 2 };
         title.Children.Add(new TextBlock
         {
-            Text = d.Model ?? $"Drive {d.Root}",
+            Text = d.Model ?? $"硬盘 {d.Root}",
             FontSize = 17,
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             TextWrapping = TextWrapping.Wrap,
@@ -433,7 +438,7 @@ public sealed partial class MainPage : Page
         badge.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse { Width = 9, Height = 9, Fill = warn ? red : green, VerticalAlignment = VerticalAlignment.Center });
         badge.Children.Add(new TextBlock
         {
-            Text = d.Smart?.CriticalWarning ?? d.Health ?? "Unknown",
+            Text = d.Smart?.CriticalWarning ?? d.Health ?? "未知",
             FontSize = 13,
             VerticalAlignment = VerticalAlignment.Center,
         });
@@ -467,36 +472,36 @@ public sealed partial class MainPage : Page
         var usage = new StackPanel { Spacing = 6 };
         usage.Children.Add(barGrid);
         double usedPct = d.TotalBytes > 0 ? 100.0 * used / d.TotalBytes : 0;
-        usage.Children.Add(Muted($"{d.Root}  {ByteFormatter.Format(used)} used of {ByteFormatter.Format(d.TotalBytes)} ({usedPct:F1}%)  ·  {ByteFormatter.Format(d.FreeBytes)} free"));
+        usage.Children.Add(Muted($"{d.Root}  已用 {ByteFormatter.Format(used)} / 共 {ByteFormatter.Format(d.TotalBytes)}（{usedPct:F1}%）  ·  剩余 {ByteFormatter.Format(d.FreeBytes)}"));
         root.Children.Add(usage);
 
         // Volume facts.
-        root.Children.Add(SectionHeader("Volume"));
+        root.Children.Add(SectionHeader("分区"));
         var volumeRows = new List<(string, string)>
         {
-            ("Volume", $"{d.Root}  {(string.IsNullOrEmpty(d.VolumeLabel) ? "(no label)" : d.VolumeLabel)}"),
-            ("Filesystem", $"{d.FileSystem}  ·  {d.ClusterSize:N0} B clusters"),
+            ("盘符", $"{d.Root}  {(string.IsNullOrEmpty(d.VolumeLabel) ? "（无卷标）" : d.VolumeLabel)}"),
+            ("文件系统", $"{d.FileSystem}  ·  每簇 {d.ClusterSize:N0} B"),
         };
         if (d.SerialNumber is { Length: > 0 } sn)
-            volumeRows.Add(("Serial", sn));
+            volumeRows.Add(("序列号", sn));
         if (d.FirmwareVersion is { Length: > 0 } fw)
-            volumeRows.Add(("Firmware", fw));
+            volumeRows.Add(("固件版本", fw));
         if (d.LogicalSectorSize is { } ls && d.PhysicalSectorSize is { } ps)
-            volumeRows.Add(("Sectors", $"{ls:N0} B logical / {ps:N0} B physical"));
+            volumeRows.Add(("扇区", $"{ls:N0} B 逻辑 / {ps:N0} B 物理"));
         root.Children.Add(InfoGrid(volumeRows));
 
         // Partition layout of the physical disk.
         if (d.Partitions.Count > 0)
         {
-            root.Children.Add(SectionHeader($"Partitions ({d.Partitions.Count})"));
+            root.Children.Add(SectionHeader($"分区列表（{d.Partitions.Count} 个）"));
             var partRows = new List<(string, string)>();
             foreach (var p in d.Partitions)
             {
                 string label = p.DriveLetter is { } l ? $"#{p.Number}  {l}:" : $"#{p.Number}";
                 string name = p.VolumeLabel is { Length: > 0 } ? $"{p.VolumeLabel}  ·  " : "";
                 string fs = p.FileSystem ?? p.TypeName;
-                string free = p.FreeBytes is { } f ? $"  ·  {ByteFormatter.Format(f)} free" : "";
-                string flags = p.IsBoot ? "  ·  boot" : p.IsSystem ? "  ·  system" : "";
+                string free = p.FreeBytes is { } f ? $"  ·  剩余 {ByteFormatter.Format(f)}" : "";
+                string flags = p.IsBoot ? "  ·  启动分区" : p.IsSystem ? "  ·  系统分区" : "";
                 partRows.Add((label, $"{name}{fs}  ·  {ByteFormatter.Format(p.SizeBytes)}{free}{flags}"));
             }
             root.Children.Add(InfoGrid(partRows));
@@ -505,26 +510,26 @@ public sealed partial class MainPage : Page
         // S.M.A.R.T. counters.
         if (d.Smart is { } sm)
         {
-            root.Children.Add(SectionHeader($"S.M.A.R.T.  ·  {sm.Source}"));
+            root.Children.Add(SectionHeader($"硬盘健康（S.M.A.R.T.） ·  {sm.Source}"));
             var smartRows = new List<(string, string)>();
             if (sm.TemperatureC is { } t)
-                smartRows.Add(("Temperature", $"{t} °C{(sm.TemperatureMaxC is { } tmax ? $"  (max recorded {tmax} °C)" : "")}"));
+                smartRows.Add(("温度", $"{t} °C{(sm.TemperatureMaxC is { } tmax ? $"  （最高 {tmax} °C）" : "")}"));
             if (sm.WearPercent is { } w)
-                smartRows.Add(("Wear", $"{w}% used{(sm.SparePercent is { } sp ? $"  ·  spare {sp}%" : "")}"));
+                smartRows.Add(("磨损", $"已用 {w}%{(sm.SparePercent is { } sp ? $"  ·  备用 {sp}%" : "")}"));
             if (sm.PowerOnHours is { } h)
-                smartRows.Add(("Power-on", $"{h:N0} h  (~{h / 24:N0} days)"));
+                smartRows.Add(("通电时间", $"{h:N0} 小时（约 {h / 24:N0} 天）"));
             if (sm.PowerCycles is { } cyc)
-                smartRows.Add(("Cycles", $"{cyc:N0} power-on{(sm.UnsafeShutdowns is { } us ? $"  ·  {us:N0} unsafe shutdowns" : "")}"));
+                smartRows.Add(("通电次数", $"{cyc:N0} 次{(sm.UnsafeShutdowns is { } us ? $"  ·  异常关机 {us:N0} 次" : "")}"));
             if (sm.DataWrittenBytes is { } dw)
-                smartRows.Add(("Lifetime I/O", $"{ByteFormatter.Format(dw)} written{(sm.DataReadBytes is { } dr ? $"  ·  {ByteFormatter.Format(dr)} read" : "")}"));
+                smartRows.Add(("累计读写", $"写入 {ByteFormatter.Format(dw)}{(sm.DataReadBytes is { } dr ? $"  ·  读取 {ByteFormatter.Format(dr)}" : "")}"));
             if (sm.MediaErrors is { } me)
-                smartRows.Add(("Media errors", me == 0 ? "none" : me.ToString("N0")));
+                smartRows.Add(("介质错误", me == 0 ? "无" : me.ToString("N0")));
             root.Children.Add(InfoGrid(smartRows));
         }
         else
         {
-            root.Children.Add(SectionHeader("S.M.A.R.T."));
-            root.Children.Add(Muted("Counters unavailable for this disk — USB enclosures hide them; running as administrator may help."));
+            root.Children.Add(SectionHeader("硬盘健康（S.M.A.R.T.）"));
+            root.Children.Add(Muted("这个硬盘读不到健康数据 — 插在 USB 硬盘盒里时系统读不到；用管理员身份运行可能可以。"));
         }
 
         return root;
@@ -549,8 +554,8 @@ public sealed partial class MainPage : Page
             : Color.FromArgb(0xFF, 0x9E, 0x9E, 0x9E));  // gray — off
         McpToggle.IsChecked = running;
         ToolTipService.SetToolTip(McpToggle, running
-            ? $"In-app MCP server — listening on http://localhost:{server.Port}/ (read-only tools; configs in Settings)"
-            : "In-app MCP server — lets an AI agent scan, read history, and check drive health (read-only). Click to start; configs in Settings.");
+            ? $"AI 助手接口已打开 — 正在 http://localhost:{server.Port}/ 监听（只读工具；连接配置在“设置”里）"
+            : "AI 助手接口：打开后，AI 助手可以读你的扫描结果、历史和硬盘健康状况（只读，不能删改）。点一下启动，连接配置在“设置”里。");
     }
 
 
@@ -666,11 +671,11 @@ public sealed partial class MainPage : Page
     {
         if (ViewModel is not { CurrentSnapshot: { } current, AutoBaseline: { } baseline })
         {
-            ViewModel.StatusText = "No previous scan of this target to diff against yet.";
+            ViewModel.StatusText = "还没有可以对比的上一次扫描，先再扫一次试试。";
             return;
         }
         string html = DriveVisualizer.Core.Snapshots.ReportGenerator.BuildHtml(current, baseline,
-            ViewModel.AutoBaselinePath is { } p ? $"auto-saved snapshot — {p}" : "auto-saved snapshot");
+            ViewModel.AutoBaselinePath is { } p ? $"自动保存的快照 — {p}" : "自动保存的快照");
         string path = Path.Combine(Path.GetTempPath(), $"DriveVisualizer-diff-{DateTime.Now:yyyyMMdd-HHmmss}.html");
         File.WriteAllText(path, html);
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
@@ -685,13 +690,13 @@ public sealed partial class MainPage : Page
         string? target = ViewModel.CurrentSnapshot?.Target ?? ViewModel.SelectedTarget;
         if (string.IsNullOrWhiteSpace(target))
         {
-            ViewModel.StatusText = "Pick a drive or folder first.";
+            ViewModel.StatusText = "请先选择一个盘或文件夹。";
             return;
         }
         if (_reportBusy)
             return;
         _reportBusy = true;
-        ViewModel.StatusText = "Building size history — this loads every stored snapshot, give it a moment…";
+        ViewModel.StatusText = "正在生成大小历史 — 要读取所有已保存的快照，请稍等…";
         try
         {
             string dir = MainViewModel.GetHistoryDirectory(target);
@@ -702,20 +707,18 @@ public sealed partial class MainPage : Page
             {
                 string autoSaveNote = Services.AppSettings.AutoSaveSnapshots
                     ? ""
-                    : "\n\n⚠ Auto-save is currently OFF in Settings, so no history is being recorded at all.";
+                    : "\n\n⚠ “设置”里的“自动保存快照”现在是关闭的，所以根本没有在记录历史。";
                 var dialog = new ContentDialog
                 {
-                    Title = "Size history — how it works",
+                    Title = "大小历史 — 它是怎么工作的",
                     Content =
-                        "Each completed scan records a snapshot of the drive's totals (overall size plus " +
-                        "each category: apps, temp files, disk images, …). How often a new snapshot is kept " +
-                        "— per scan, hour, day, or week — is set in Settings, along with how many to retain.\n\n" +
-                        "Once two or more snapshots exist, this menu turns them into a chart with per-category " +
-                        "breakdowns and the folders that changed between snapshots.\n\n" +
-                        $"Recorded so far: {files.Length} snapshot{(files.Length == 1 ? "" : "s")} for {target}. " +
-                        "Note: snapshots are only taken while the app is running a scan — there is no background service." +
+                        "每次扫描完成，都会记一份快照：总大小，以及每个类别（应用程序、临时文件、磁盘镜像等）各占多少。" +
+                        "多久保留一份新快照（每次扫描 / 每小时 / 每天 / 每周）以及保留多少份，都在“设置”里改。\n\n" +
+                        "存下两份以上快照后，这个菜单会把它们画成图表：每个类别占多少，以及两次快照之间哪些文件夹变了。\n\n" +
+                        $"目前已经记录：{target} 共 {files.Length} 份快照。" +
+                        "注意：只有这个软件开着并扫描时才会记快照，它没有后台服务。" +
                         autoSaveNote,
-                    CloseButtonText = "Got it",
+                    CloseButtonText = "知道了",
                     DefaultButton = ContentDialogButton.Close,
                     XamlRoot = XamlRoot,
                 };
@@ -732,11 +735,11 @@ public sealed partial class MainPage : Page
             string path = Path.Combine(Path.GetTempPath(), $"DriveVisualizer-history-{DateTime.Now:yyyyMMdd-HHmmss}.html");
             await File.WriteAllTextAsync(path, html);
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
-            ViewModel.StatusText = $"Size history opened in your browser ({files.Length} snapshots).";
+            ViewModel.StatusText = $"大小历史已在浏览器中打开（共 {files.Length} 份快照）。";
         }
         catch (Exception ex)
         {
-            ViewModel.StatusText = $"Could not build history: {ex.Message}";
+            ViewModel.StatusText = $"生成历史失败：{ex.Message}";
         }
         finally
         {
@@ -748,7 +751,7 @@ public sealed partial class MainPage : Page
     {
         if (ViewModel.CurrentSnapshot is not { } snapshot)
         {
-            ViewModel.StatusText = "Run a scan first.";
+            ViewModel.StatusText = "请先扫描一次。";
             return;
         }
         try
@@ -758,16 +761,16 @@ public sealed partial class MainPage : Page
                 SuggestedFileName = $"scan-{DateTime.Now:yyyy-MM-dd}",
                 DefaultFileExtension = ".dvsnap",
             };
-            picker.FileTypeChoices.Add("DriveVisualizer snapshot", [".dvsnap"]);
+            picker.FileTypeChoices.Add("DriveVisualizer 快照", [".dvsnap"]);
             var result = await picker.PickSaveFileAsync();
             if (result is null)
                 return;
             await Task.Run(() => snapshot.Save(result.Path));
-            ViewModel.StatusText = $"Snapshot saved to {result.Path}";
+            ViewModel.StatusText = $"快照已保存到 {result.Path}";
         }
         catch (Exception ex)
         {
-            ViewModel.StatusText = $"Could not save snapshot: {ex.Message}";
+            ViewModel.StatusText = $"保存快照失败：{ex.Message}";
         }
     }
 
@@ -775,7 +778,7 @@ public sealed partial class MainPage : Page
     {
         if (ViewModel.CurrentSnapshot is not { } snapshot)
         {
-            ViewModel.StatusText = "Run a scan first.";
+            ViewModel.StatusText = "请先扫描一次。";
             return;
         }
         try
@@ -785,20 +788,20 @@ public sealed partial class MainPage : Page
                 SuggestedFileName = $"DriveVisualizer-report-{DateTime.Now:yyyy-MM-dd}",
                 DefaultFileExtension = ".html",
             };
-            picker.FileTypeChoices.Add("HTML report", [".html"]);
+            picker.FileTypeChoices.Add("HTML 报告", [".html"]);
             var result = await picker.PickSaveFileAsync();
             if (result is null)
                 return;
             string html = await Task.Run(() =>
                 DriveVisualizer.Core.Snapshots.ReportGenerator.BuildHtml(snapshot, ViewModel.AutoBaseline,
-                    ViewModel.AutoBaselinePath is { } p ? $"auto-saved snapshot — {p}" : null));
+                    ViewModel.AutoBaselinePath is { } p ? $"自动保存的快照 — {p}" : null));
             await File.WriteAllTextAsync(result.Path, html);
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(result.Path) { UseShellExecute = true });
-            ViewModel.StatusText = $"Report saved to {result.Path}";
+            ViewModel.StatusText = $"报告已保存到 {result.Path}";
         }
         catch (Exception ex)
         {
-            ViewModel.StatusText = $"Could not export report: {ex.Message}";
+            ViewModel.StatusText = $"导出报告失败：{ex.Message}";
         }
     }
 
@@ -806,7 +809,7 @@ public sealed partial class MainPage : Page
     {
         if (ViewModel.CurrentSnapshot is not { } snapshot)
         {
-            ViewModel.StatusText = "Run a scan first.";
+            ViewModel.StatusText = "请先扫描一次。";
             return;
         }
         try
@@ -827,7 +830,7 @@ public sealed partial class MainPage : Page
         }
         catch (Exception ex)
         {
-            ViewModel.StatusText = $"Could not compare: {ex.Message}";
+            ViewModel.StatusText = $"对比失败：{ex.Message}";
         }
     }
 
@@ -874,7 +877,7 @@ public sealed partial class MainPage : Page
     {
         if (RowFrom(sender)?.Node is not { } node)
         {
-            ViewModel.StatusText = "Nothing selected to show in Explorer.";
+            ViewModel.StatusText = "没有选中任何东西。";
             return;
         }
         string path = node.GetFullPath();
@@ -887,7 +890,7 @@ public sealed partial class MainPage : Page
         }
         catch (Exception ex)
         {
-            ViewModel.StatusText = $"Could not open Explorer: {ex.Message}";
+            ViewModel.StatusText = $"无法打开资源管理器：{ex.Message}";
         }
     }
 
@@ -895,13 +898,13 @@ public sealed partial class MainPage : Page
     {
         if (RowFrom(sender)?.Node is not { } node)
         {
-            ViewModel.StatusText = "Nothing selected to copy.";
+            ViewModel.StatusText = "没有选中任何东西。";
             return;
         }
         string path = node.GetFullPath();
         ViewModel.StatusText = Interop.ShellFileOps.SetClipboardText(path)
-            ? $"Copied: {path}"
-            : "Could not access the clipboard — try again in a moment.";
+            ? $"已复制：{path}"
+            : "无法访问剪贴板，请稍后再试。";
     }
 
     private async void Menu_Recycle(object sender, RoutedEventArgs e) =>
@@ -935,7 +938,7 @@ public sealed partial class MainPage : Page
             Title = title,
             Content = message,
             PrimaryButtonText = primaryText,
-            CloseButtonText = "Cancel",
+            CloseButtonText = "取消",
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = XamlRoot,
         };
@@ -944,8 +947,8 @@ public sealed partial class MainPage : Page
 
     private static string Describe(NodeRow row) =>
         row.Node.IsDirectory
-            ? $"the folder \"{row.Node.Name}\" ({row.SizeText}, {row.Node.SubtreeFileCount:N0} files)"
-            : $"\"{row.Node.Name}\" ({row.SizeText})";
+            ? $"文件夹“{row.Node.Name}”（{row.SizeText}，{row.Node.SubtreeFileCount:N0} 个文件）"
+            : $"“{row.Node.Name}”（{row.SizeText}）";
 
     private async Task DeleteAsync(NodeRow? row, bool permanent)
     {
@@ -954,12 +957,12 @@ public sealed partial class MainPage : Page
 
         string path = node.GetFullPath();
         bool confirmed = permanent
-            ? await ConfirmAsync("Delete permanently?",
-                $"Permanently delete {Describe(row)}?\n\n{path}\n\nThis cannot be undone.",
-                "Delete permanently")
-            : await ConfirmAsync("Move to Recycle Bin?",
-                $"Move {Describe(row)} to the Recycle Bin?\n\n{path}",
-                "Recycle");
+            ? await ConfirmAsync("永久删除？",
+                $"确定要永久删除 {Describe(row)} 吗？\n\n{path}\n\n删掉之后无法恢复。",
+                "永久删除")
+            : await ConfirmAsync("放进回收站？",
+                $"把 {Describe(row)} 放进回收站吗？\n\n{path}\n\n之后可以在回收站里还原。",
+                "放进回收站");
         if (!confirmed)
             return;
 
@@ -968,11 +971,11 @@ public sealed partial class MainPage : Page
         if (gone)
         {
             ViewModel.RemoveNode(node);
-            ViewModel.StatusText = $"Deleted {node.Name} — freed {ByteFormatter.Format(node.AllocatedSize)}";
+            ViewModel.StatusText = $"已删除 {node.Name} — 释放了 {ByteFormatter.Format(node.AllocatedSize)}";
         }
         else
         {
-            ViewModel.StatusText = $"Delete of {node.Name} was cancelled or failed";
+            ViewModel.StatusText = $"删除 {node.Name} 被取消或失败了";
         }
     }
 
@@ -984,20 +987,20 @@ public sealed partial class MainPage : Page
 
         if (!node.IsDirectory && FileCategories.Classify(node.Name) == FileCategory.Archives)
         {
-            ViewModel.StatusText = $"{node.Name} is already compressed — compressing it again wouldn't help.";
+            ViewModel.StatusText = $"{node.Name} 已经是压缩包了，再压一遍没有意义。";
             return;
         }
 
         string path = node.GetFullPath();
         string zipPath = Services.ZipCompressor.MakeZipPath(path);
-        bool confirmed = await ConfirmAsync("Compress and delete original?",
-            $"Compress {Describe(row)} into\n\n{zipPath}\n\nand then permanently delete the original? " +
-            "Space savings depend on how compressible the content is.",
-            "Compress & delete");
+        bool confirmed = await ConfirmAsync("压缩并删除原文件？",
+            $"把 {Describe(row)} 压缩成\n\n{zipPath}\n\n然后永久删除原文件吗？" +
+            "能省多少空间取决于内容压得动多少。",
+            "压缩并删除");
         if (!confirmed)
             return;
 
-        ViewModel.StatusText = $"Compressing {node.Name}…";
+        ViewModel.StatusText = $"正在压缩 {node.Name}…";
         try
         {
             long zipSize = await Services.ZipCompressor.CompressAsync(path, zipPath, node.IsDirectory);
@@ -1012,13 +1015,13 @@ public sealed partial class MainPage : Page
 
             long freed = node.AllocatedSize - zipSize;
             ViewModel.StatusText = gone
-                ? $"Compressed {node.Name} to {ByteFormatter.Format(zipSize)} — freed {ByteFormatter.Format(Math.Max(0, freed))}"
-                : $"Compressed {node.Name}, but the original could not be deleted";
+                ? $"已把 {node.Name} 压缩到 {ByteFormatter.Format(zipSize)} — 释放了 {ByteFormatter.Format(Math.Max(0, freed))}"
+                : $"已压缩 {node.Name}，但原文件删不掉";
         }
         catch (Exception ex)
         {
             try { if (File.Exists(zipPath)) File.Delete(zipPath); } catch { }
-            ViewModel.StatusText = $"Compress failed: {ex.Message}";
+            ViewModel.StatusText = $"压缩失败：{ex.Message}";
         }
     }
 
@@ -1099,7 +1102,7 @@ public sealed partial class MainPage : Page
 
         if (_treemap is not { } treemap || treemap.Tiles.Count == 0)
         {
-            ds.DrawText("Scan a drive to see the treemap", 12, 12, Color.FromArgb(255, 137, 135, 129));
+            ds.DrawText("先扫描一个盘或文件夹，这里就会显示方块图", 12, 12, Color.FromArgb(255, 137, 135, 129));
             return;
         }
 
@@ -1213,7 +1216,7 @@ public sealed partial class MainPage : Page
     {
         if (_sunburst is not { Count: > 0 } arcs || _treemapRoot is not { } root)
         {
-            ds.DrawText("Scan a drive to see the sunburst", 12, 12, Color.FromArgb(255, 137, 135, 129));
+            ds.DrawText("先扫描一个盘或文件夹，这里就会显示环形图", 12, 12, Color.FromArgb(255, 137, 135, 129));
             return;
         }
 
@@ -1298,7 +1301,7 @@ public sealed partial class MainPage : Page
         }
         if (ZoomBar.Visibility == Visibility.Visible)
         {
-            using var upLayout = new Microsoft.Graphics.Canvas.Text.CanvasTextLayout(ds, "click: up", DirLabelFormat, _sunR0 * 1.9f, 20f);
+            using var upLayout = new Microsoft.Graphics.Canvas.Text.CanvasTextLayout(ds, "点击：返回上一级", DirLabelFormat, _sunR0 * 1.9f, 20f);
             float tw = (float)upLayout.LayoutBounds.Width;
             ds.DrawTextLayout(upLayout, _sunCenter.X - tw / 2f, _sunCenter.Y + 18f, Color.FromArgb(255, 137, 135, 129));
         }
@@ -1322,7 +1325,7 @@ public sealed partial class MainPage : Page
     {
         if (_icicle is not { Count: > 0 } rects)
         {
-            ds.DrawText("Scan a drive to see the icicle view", 12, 12, Color.FromArgb(255, 137, 135, 129));
+            ds.DrawText("先扫描一个盘或文件夹，这里就会显示冰柱图", 12, 12, Color.FromArgb(255, 137, 135, 129));
             return;
         }
 
@@ -1448,10 +1451,10 @@ public sealed partial class MainPage : Page
         {
             _hoverNode = node;
             string category = node.IsDirectory
-                ? "folder"
+                ? "文件夹"
                 : FileCategories.NameOf(FileCategories.Classify(node.Name));
             HoverTipText.Text = hit!.Value.IsAggregate
-                ? $"{node.GetFullPath()}  ·  small items  ·  {ByteFormatter.Format(node.AllocatedSize)}"
+                ? $"{node.GetFullPath()}  ·  很多小文件合计  ·  {ByteFormatter.Format(node.AllocatedSize)}"
                 : $"{node.GetFullPath()}  ·  {category}  ·  {ByteFormatter.Format(node.AllocatedSize)}";
         }
 
@@ -1520,7 +1523,7 @@ public sealed partial class MainPage : Page
         var dir = node is null ? null : node.IsDirectory ? node : node.Parent;
         if (dir is null || ReferenceEquals(dir, _treemapRoot) || !IsAttachedToScanRoot(dir))
         {
-            ViewModel.StatusText = "Select a folder (in the tree or the map) to zoom into.";
+            ViewModel.StatusText = "先在目录树或图里选中一个文件夹，再放大。";
             return;
         }
         _treemapRoot = dir;

@@ -112,7 +112,7 @@ public sealed class SnapshotTests
             Assert.Contains("47 °C", report);
 
             string history = HistoryChart.BuildHtml([loaded]);
-            Assert.Contains("Drive health", history);
+            Assert.Contains("硬盘健康状况", history);
             Assert.Contains("3%", history);
         }
         finally
@@ -146,7 +146,7 @@ public sealed class SnapshotTests
         var snap = ScanSnapshot.Build(root, @"C:\scan", DateTime.UtcNow);
         Assert.Null(snap.DriveHealth);
         string html = HistoryChart.BuildHtml([snap]);
-        Assert.DoesNotContain("Drive health", html);
+        Assert.DoesNotContain("硬盘健康状况", html);
     }
 
     [Fact]
@@ -156,12 +156,12 @@ public sealed class SnapshotTests
         var snap = ScanSnapshot.Build(root, @"C:\scan", DateTime.UtcNow);
         string html = ReportGenerator.BuildHtml(snap);
 
-        Assert.Contains("DriveVisualizer report", html);
+        Assert.Contains("DriveVisualizer 扫描报告", html);
         Assert.Contains("movie.mp4", html);
         Assert.Contains("videos", html);
-        Assert.Contains("Video &amp; audio", html);
-        Assert.Contains("Largest files", html);
-        Assert.DoesNotContain("What grew", html); // no baseline given
+        Assert.Contains("视频与音频", html);
+        Assert.Contains("最大的文件", html);
+        Assert.DoesNotContain("变大的文件夹", html); // no baseline given
     }
 
     [Fact]
@@ -181,9 +181,9 @@ public sealed class SnapshotTests
 
         string html = ReportGenerator.BuildHtml(current, baseline);
 
-        Assert.Contains("What grew", html);
-        Assert.Contains("What shrank", html);
+        Assert.Contains("变大的文件夹", html);
+        Assert.Contains("变小的文件夹", html);
         Assert.Contains(@"C:\scan\videos", html);
-        Assert.Contains("since baseline", html);
+        Assert.Contains("对比基准", html);
     }
 }

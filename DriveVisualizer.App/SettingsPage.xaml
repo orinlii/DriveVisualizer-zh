@@ -29,11 +29,11 @@
         <StackPanel MaxWidth="760" Padding="24,12,24,32" Spacing="8" HorizontalAlignment="Center">
 
             <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,4,0,12">
-                <Button Click="Back_Click" Padding="8,6" ToolTipService.ToolTip="Back"
-                        AutomationProperties.Name="Back">
+                <Button Click="Back_Click" Padding="8,6" ToolTipService.ToolTip="返回"
+                        AutomationProperties.Name="返回">
                     <FontIcon x:Name="BackIcon" FontSize="14" />
                 </Button>
-                <TextBlock Text="Settings" Style="{ThemeResource TitleTextBlockStyle}" VerticalAlignment="Center" />
+                <TextBlock Text="设置" Style="{ThemeResource TitleTextBlockStyle}" VerticalAlignment="Center" />
             </StackPanel>
 
             <Border Style="{StaticResource CardStyle}">
@@ -43,9 +43,9 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="Auto-save scans" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock Text="自动保存扫描结果" Style="{StaticResource CardTitleStyle}" />
                         <TextBlock Style="{StaticResource CardDescStyle}"
-                                   Text="Keeps one snapshot per day per target. Powers the Change column, 'What changed since last scan', and Size history." />
+                                   Text="每个盘每天保留一份快照。打开后，“变化”列、“自上次扫描以来变了什么”和“大小历史”才有数据。" />
                     </StackPanel>
                     <ToggleSwitch x:Name="AutoSaveToggle" Grid.Column="1" MinWidth="0" Margin="0,-4,-12,-8"
                                   Toggled="AutoSaveToggle_Toggled" />
@@ -59,15 +59,15 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="Theme" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock Text="主题" Style="{StaticResource CardTitleStyle}" />
                         <TextBlock Style="{StaticResource CardDescStyle}"
-                                   Text="The visualization canvas stays dark in both themes — its colors are tuned for it." />
+                                   Text="不管选哪个主题，下面的彩色方块图区域始终是深色，因为配色是按深色调的。" />
                     </StackPanel>
                     <ComboBox x:Name="ThemeCombo" Grid.Column="1" MinWidth="190" VerticalAlignment="Center"
                               SelectionChanged="Theme_Changed">
-                        <ComboBoxItem Content="Use system setting" />
-                        <ComboBoxItem Content="Light" />
-                        <ComboBoxItem Content="Dark" />
+                        <ComboBoxItem Content="跟随系统设置" />
+                        <ComboBoxItem Content="浅色" />
+                        <ComboBoxItem Content="深色" />
                     </ComboBox>
                 </Grid>
             </Border>
@@ -79,15 +79,15 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="Size detail" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock Text="大小显示精度" Style="{StaticResource CardTitleStyle}" />
                         <TextBlock Style="{StaticResource CardDescStyle}"
-                                   Text="How precisely sizes are shown across the app. Hovering a size always shows every unit." />
+                                   Text="整个软件里的大小显示到多精确。鼠标停在某个大小上时，始终会显示各种单位的完整数值。" />
                     </StackPanel>
                     <ComboBox x:Name="SizeDetailCombo" Grid.Column="1" MinWidth="190" VerticalAlignment="Center"
                               SelectionChanged="SizeDetail_Changed">
-                        <ComboBoxItem Content="Compact (251.3 GB)" />
-                        <ComboBoxItem Content="Detailed (251.327 GB)" />
-                        <ComboBoxItem Content="Exact bytes" />
+                        <ComboBoxItem Content="简洁（251.3 GB）" />
+                        <ComboBoxItem Content="详细（251.327 GB）" />
+                        <ComboBoxItem Content="精确到字节" />
                     </ComboBox>
                 </Grid>
             </Border>
@@ -100,16 +100,16 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="Automatic snapshots" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="自动快照频率" Style="{StaticResource CardTitleStyle}" />
                             <TextBlock Style="{StaticResource CardDescStyle}"
-                                       Text="While the app is open, re-scan the current target and snapshot it at this cadence. 'Off' records snapshots only when you scan manually." />
+                                       Text="软件开着的时候，按这个频率自动重新扫描当前的盘并存快照。选“关闭”就只在你手动扫描时存快照。" />
                         </StackPanel>
                         <ComboBox x:Name="FrequencyCombo" Grid.Column="1" MinWidth="190" VerticalAlignment="Center"
                                   SelectionChanged="Frequency_Changed">
-                            <ComboBoxItem Content="Off — manual scans only" />
-                            <ComboBoxItem Content="Hourly" />
-                            <ComboBoxItem Content="Daily" />
-                            <ComboBoxItem Content="Weekly" />
+                            <ComboBoxItem Content="关闭 — 只在手动扫描时存" />
+                            <ComboBoxItem Content="每小时" />
+                            <ComboBoxItem Content="每天" />
+                            <ComboBoxItem Content="每周" />
                         </ComboBox>
                     </Grid>
                     <Grid ColumnSpacing="16">
@@ -118,18 +118,18 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="Keep snapshots" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="快照保留多久" Style="{StaticResource CardTitleStyle}" />
                             <TextBlock Style="{StaticResource CardDescStyle}"
-                                       Text="Older snapshots are pruned after each scan; the newest is always kept as the diff baseline." />
+                                       Text="每次扫描后会自动清掉超出范围的旧快照；最新的一份永远保留，用来当“变化”的对比基准。" />
                         </StackPanel>
                         <ComboBox x:Name="RetentionCombo" Grid.Column="1" MinWidth="190" VerticalAlignment="Center"
                                   SelectionChanged="Retention_Changed">
-                            <ComboBoxItem Content="Unlimited" />
-                            <ComboBoxItem Content="Last 10" />
-                            <ComboBoxItem Content="Last 50" />
-                            <ComboBoxItem Content="Last 30 days" />
-                            <ComboBoxItem Content="Last 90 days" />
-                            <ComboBoxItem Content="Last year" />
+                            <ComboBoxItem Content="不限制" />
+                            <ComboBoxItem Content="最近 10 份" />
+                            <ComboBoxItem Content="最近 50 份" />
+                            <ComboBoxItem Content="最近 30 天" />
+                            <ComboBoxItem Content="最近 90 天" />
+                            <ComboBoxItem Content="最近一年" />
                         </ComboBox>
                     </Grid>
                     <Grid ColumnSpacing="16">
@@ -138,13 +138,13 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="Snapshot data" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="快照数据" Style="{StaticResource CardTitleStyle}" />
                             <TextBlock Style="{StaticResource CardDescStyle}"
-                                       Text="One folder holds the last-scan baseline and the size history." />
+                                       Text="“上次扫描的对比基准”和“大小历史”都存在同一个文件夹里。" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <Button Content="Open folder" Click="OpenHistory_Click" />
-                            <Button Content="Clear…" Click="ClearHistory_Click" />
+                            <Button Content="打开文件夹" Click="OpenHistory_Click" />
+                            <Button Content="清空…" Click="ClearHistory_Click" />
                         </StackPanel>
                     </Grid>
                     <Grid ColumnSpacing="16">
@@ -153,57 +153,57 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="Snapshot even when the app is closed" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="软件关着的时候也存快照" Style="{StaticResource CardTitleStyle}" />
                             <TextBlock x:Name="ScheduledTaskDesc" Style="{StaticResource CardDescStyle}"
-                                       Text="Registers a Windows scheduled task that runs a hidden scan of the current target at the cadence above. Cadence changes update the task automatically; re-enable to change the target." />
+                                       Text="在 Windows 里注册一个计划任务，按上面的频率在后台悄悄扫描当前的盘。改频率会自动更新任务；要换扫描对象，先关掉再打开。" />
                         </StackPanel>
                         <ToggleSwitch x:Name="ScheduledTaskToggle" Grid.Column="1" MinWidth="0" Margin="0,-4,-12,-8"
                                       Toggled="ScheduledTask_Toggled" />
                     </Grid>
                     <TextBlock Style="{StaticResource CardDescStyle}"
-                               Text="Without the scheduled task, snapshots are only taken while DriveVisualizer itself is running." />
+                               Text="不开这个计划任务的话，只有 DriveVisualizer 开着的时候才会存快照。" />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="10">
                     <StackPanel>
-                        <TextBlock Text="MCP server" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock Text="AI 助手接口（MCP）" Style="{StaticResource CardTitleStyle}" />
                         <TextBlock Style="{StaticResource CardDescStyle}"
-                                   Text="Lets AI assistants (Claude Code, VS Code Copilot, …) scan folders, read snapshot history, diff snapshots, and check drive health. Read-only: no tool can delete or change files. Listens on localhost only, with no authentication — start it when you need it." />
+                                   Text="打开后，AI 助手（Claude Code、VS Code Copilot 等）可以扫描文件夹、读快照历史、对比快照、查看硬盘健康状况。只读：没有任何工具能删除或修改文件。只在本机（localhost）监听，没有密码验证——需要时再打开，用完关掉。" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="Port:" VerticalAlignment="Center" />
+                        <TextBlock Text="端口：" VerticalAlignment="Center" />
                         <NumberBox x:Name="McpPortBox" Width="100" Value="18766" Minimum="1024" Maximum="65535" ValueChanged="McpPort_Changed" />
-                        <Button x:Name="McpStartButton" Click="McpStart_Click" Content="Start" />
-                        <Button x:Name="McpStopButton" Click="McpStop_Click" Content="Stop" IsEnabled="False" />
-                        <TextBlock x:Name="McpStatusLabel" Text="stopped" VerticalAlignment="Center"
+                        <Button x:Name="McpStartButton" Click="McpStart_Click" Content="启动" />
+                        <Button x:Name="McpStopButton" Click="McpStop_Click" Content="停止" IsEnabled="False" />
+                        <TextBlock x:Name="McpStatusLabel" Text="已停止" VerticalAlignment="Center"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
                     <InfoBar x:Name="McpStatusBar" IsClosable="True" />
                     <TextBlock Text="Claude Code" Style="{StaticResource CardDescStyle}" />
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBox x:Name="CfgClaudeCodeBox" IsReadOnly="True" FontFamily="Consolas" FontSize="12" MinWidth="520" />
-                        <Button Click="McpCopyConfig_Click" Tag="ClaudeCode" Content="Copy" VerticalAlignment="Top" />
+                        <Button Click="McpCopyConfig_Click" Tag="ClaudeCode" Content="复制" VerticalAlignment="Top" />
                     </StackPanel>
                     <TextBlock Text="VS Code (mcp.json)" Style="{StaticResource CardDescStyle}" />
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBox x:Name="CfgVsCodeBox" IsReadOnly="True" AcceptsReturn="True" FontFamily="Consolas" FontSize="12" MinWidth="520" />
-                        <Button Click="McpCopyConfig_Click" Tag="VsCode" Content="Copy" VerticalAlignment="Top" />
+                        <Button Click="McpCopyConfig_Click" Tag="VsCode" Content="复制" VerticalAlignment="Top" />
                     </StackPanel>
-                    <TextBlock Text="curl smoke-test" Style="{StaticResource CardDescStyle}" />
+                    <TextBlock Text="curl 连通性测试" Style="{StaticResource CardDescStyle}" />
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBox x:Name="CfgCurlBox" IsReadOnly="True" AcceptsReturn="True" FontFamily="Consolas" FontSize="12" MinWidth="520" />
-                        <Button Click="McpCopyConfig_Click" Tag="Curl" Content="Copy" VerticalAlignment="Top" />
+                        <Button Click="McpCopyConfig_Click" Tag="Curl" Content="复制" VerticalAlignment="Top" />
                     </StackPanel>
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
-                    <TextBlock Text="Layout &amp; view" Style="{StaticResource CardTitleStyle}" />
+                    <TextBlock Text="布局与视图" Style="{StaticResource CardTitleStyle}" />
                     <TextBlock Style="{StaticResource CardDescStyle}"
-                               Text="The map position (below / right) and the visualization style (treemap, sunburst, icicle) are set with the toolbar buttons and remembered automatically." />
+                               Text="图放在下方还是右侧、用方块图/环形图/冰柱图，都用工具栏上的按钮切换，软件会自动记住。" />
                 </StackPanel>
             </Border>
 
@@ -211,7 +211,7 @@
                 <StackPanel Spacing="4">
                     <TextBlock x:Name="AboutTitle" Text="DriveVisualizer" Style="{StaticResource CardTitleStyle}" />
                     <TextBlock Style="{StaticResource CardDescStyle}"
-                               Text="See what's eating your disk: scan, map, clean up." />
+                               Text="看清是什么在吃掉你的硬盘：扫描、画图、清理。" />
                     <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,6,0,0">
                         <HyperlinkButton Content="github.com/guscatalano/DriveVisualizer"
                                          NavigateUri="https://github.com/guscatalano/DriveVisualizer" Padding="0" />
@@ -219,7 +219,7 @@
                                          NavigateUri="https://guscatalano.dev" Padding="0" />
                     </StackPanel>
                     <TextBlock Style="{StaticResource CardDescStyle}"
-                               Text="Built with WinUI 3, Win2D, and the Windows App SDK. MIT licensed." />
+                               Text="基于 WinUI 3、Win2D 和 Windows App SDK 构建。MIT 许可（允许修改和重新分发，需保留许可声明）。本中文版为个人汉化。" />
                 </StackPanel>
             </Border>
 

@@ -55,11 +55,11 @@ public sealed partial class SettingsPage : Page
             Services.Mcp.McpHttpServer.Instance.Start(port);
             Services.AppSettings.McpEnabled = true;
             ReflectMcpState();
-            ShowMcpStatus($"MCP server running on http://localhost:{port}/ — starts with the app until you turn it off.", InfoBarSeverity.Success);
+            ShowMcpStatus($"AI 助手接口已在 http://localhost:{port}/ 运行 —— 之后每次打开软件都会自动启动，除非你手动关掉。", InfoBarSeverity.Success);
         }
         catch (Exception ex)
         {
-            ShowMcpStatus("Failed to start: " + ex.Message, InfoBarSeverity.Error);
+            ShowMcpStatus("启动失败：" + ex.Message, InfoBarSeverity.Error);
         }
     }
 
@@ -68,7 +68,7 @@ public sealed partial class SettingsPage : Page
         Services.Mcp.McpHttpServer.Instance.Stop();
         Services.AppSettings.McpEnabled = false;
         ReflectMcpState();
-        ShowMcpStatus("Stopped.", InfoBarSeverity.Informational);
+        ShowMcpStatus("已停止。", InfoBarSeverity.Informational);
     }
 
     private void McpPort_Changed(NumberBox sender, NumberBoxValueChangedEventArgs args)
@@ -85,8 +85,8 @@ public sealed partial class SettingsPage : Page
         McpStopButton.IsEnabled = running;
         McpPortBox.IsEnabled = !running;
         McpStatusLabel.Text = running && Services.Mcp.McpHttpServer.Instance.Port is int p
-            ? $"listening on :{p}"
-            : "stopped";
+            ? $"正在监听端口 :{p}"
+            : "已停止";
         if (running && Services.Mcp.McpHttpServer.Instance.Port is int current)
             McpPortBox.Value = current;
     }
@@ -131,7 +131,7 @@ public sealed partial class SettingsPage : Page
         var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
         package.SetText(box.Text);
         Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
-        ShowMcpStatus("Copied.", InfoBarSeverity.Success);
+        ShowMcpStatus("已复制。", InfoBarSeverity.Success);
     }
 
     private void ShowMcpStatus(string message, InfoBarSeverity severity)
@@ -178,7 +178,7 @@ public sealed partial class SettingsPage : Page
             var (ok, msg) = await Task.Run(Services.ScheduledSnapshotTask.Unregister);
             Services.AppSettings.ScheduledTaskTarget = "";
             if (_vm is not null)
-                _vm.StatusText = ok ? "Background snapshot task removed." : $"Could not remove task: {msg}";
+                _vm.StatusText = ok ? "后台快照任务已删除。" : $"删除任务失败：{msg}";
             return;
         }
 
@@ -190,9 +190,9 @@ public sealed partial class SettingsPage : Page
             _loading = false;
             await new ContentDialog
             {
-                Title = "Pick a target first",
-                Content = "Run a scan (or select a drive) so there is a target for the scheduled task to snapshot.",
-                CloseButtonText = "OK",
+                Title = "请先选一个扫描对象",
+                Content = "先扫描一次（或选一个盘），计划任务才知道要扫哪里。",
+                CloseButtonText = "知道了",
                 XamlRoot = XamlRoot,
             }.ShowAsync();
             return;
@@ -203,10 +203,10 @@ public sealed partial class SettingsPage : Page
         if (created)
         {
             Services.AppSettings.ScheduledTaskTarget = target;
-            string cadence = frequency switch { 1 => "hourly", 3 => "weekly", _ => "daily" };
-            ScheduledTaskDesc.Text = $"Scheduled: {cadence} hidden scan of {target}. Cadence changes update the task automatically; re-enable to change the target.";
+            string cadence = frequency switch { 1 => "每小时", 3 => "每周", _ => "每天" };
+            ScheduledTaskDesc.Text = $"已设置：{cadence}在后台悄悄扫描 {target}。改频率会自动更新任务；要换扫描对象，先关掉再打开。";
             if (_vm is not null)
-                _vm.StatusText = $"Background snapshot task registered ({cadence}, {target}).";
+                _vm.StatusText = $"后台快照任务已注册（{cadence}，{target}）。";
         }
         else
         {
@@ -214,7 +214,7 @@ public sealed partial class SettingsPage : Page
             ScheduledTaskToggle.IsOn = false;
             _loading = false;
             if (_vm is not null)
-                _vm.StatusText = $"Could not register task: {message}";
+                _vm.StatusText = $"注册任务失败：{message}";
         }
     }
 
@@ -235,8 +235,8 @@ public sealed partial class SettingsPage : Page
             var (ok, msg) = await Task.Run(() => Services.ScheduledSnapshotTask.Register(storedTarget, frequency));
             if (_vm is not null)
                 _vm.StatusText = ok
-                    ? $"Background snapshot task updated to the new cadence ({storedTarget})."
-                    : $"Could not update background task: {msg}";
+                    ? $"后台快照任务已更新为新频率（{storedTarget}）。"
+                    : $"更新后台任务失败：{msg}";
         }
     }
 
@@ -266,11 +266,10 @@ public sealed partial class SettingsPage : Page
             return;
         }
 
-        bool confirmed = await ConfirmAsync("Turn off auto-save?",
-            "This also deletes the stored daily snapshots (one folder holds both the last-scan " +
-            "baseline and the size history), so \"What changed since last scan\", the Change column, " +
-            "and \"Size history\" will have no data until you scan again with auto-save on.",
-            "Turn off & delete");
+        bool confirmed = await ConfirmAsync("关闭自动保存？",
+            "关闭后，已经存下的每日快照也会被删掉（“上次扫描的对比基准”和“大小历史”存在同一个文件夹里）。" +
+            "在你重新打开自动保存并扫描之前，“自上次扫描以来变了什么”、“变化”列和“大小历史”都没有数据。",
+            "关闭并删除");
         if (!confirmed)
         {
             _loading = true;
@@ -289,12 +288,12 @@ public sealed partial class SettingsPage : Page
             if (Directory.Exists(legacy))
                 Directory.Delete(legacy, recursive: true);
             if (_vm is not null)
-                _vm.StatusText = "Auto-save turned off; stored snapshots deleted.";
+                _vm.StatusText = "已关闭自动保存，存下的快照已删除。";
         }
         catch (Exception ex)
         {
             if (_vm is not null)
-                _vm.StatusText = $"Auto-save turned off, but stored data could not be deleted: {ex.Message}";
+                _vm.StatusText = $"已关闭自动保存，但存下的数据删不掉：{ex.Message}";
         }
     }
 
@@ -313,7 +312,7 @@ public sealed partial class SettingsPage : Page
         catch (Exception ex)
         {
             if (_vm is not null)
-                _vm.StatusText = $"Could not open history folder: {ex.Message}";
+                _vm.StatusText = $"无法打开快照文件夹：{ex.Message}";
         }
     }
 
@@ -327,19 +326,19 @@ public sealed partial class SettingsPage : Page
         {
             await new ContentDialog
             {
-                Title = "Nothing to clear",
-                Content = "No snapshots are stored yet.",
-                CloseButtonText = "OK",
+                Title = "没有可清的东西",
+                Content = "还没有存下任何快照。",
+                CloseButtonText = "知道了",
                 XamlRoot = XamlRoot,
             }.ShowAsync();
             return;
         }
 
         long bytes = files.Sum(f => new FileInfo(f).Length);
-        bool confirmed = await ConfirmAsync("Clear snapshot data?",
-            $"Delete {files.Length} daily snapshot{(files.Length == 1 ? "" : "s")} " +
-            $"({ByteFormatter.Format(bytes)})? This also removes the Change-column baseline.",
-            "Clear");
+        bool confirmed = await ConfirmAsync("清空快照数据？",
+            $"要删除 {files.Length} 份快照（共 {ByteFormatter.Format(bytes)}）吗？" +
+            "删掉后，“变化”列的对比基准也没有了。",
+            "清空");
         if (!confirmed)
             return;
 
@@ -347,12 +346,12 @@ public sealed partial class SettingsPage : Page
         {
             Directory.Delete(root, recursive: true);
             if (_vm is not null)
-                _vm.StatusText = $"Snapshot data cleared — freed {ByteFormatter.Format(bytes)}.";
+                _vm.StatusText = $"快照数据已清空 — 释放了 {ByteFormatter.Format(bytes)}。";
         }
         catch (Exception ex)
         {
             if (_vm is not null)
-                _vm.StatusText = $"Could not clear snapshots: {ex.Message}";
+                _vm.StatusText = $"清空快照失败：{ex.Message}";
         }
     }
 
@@ -363,7 +362,7 @@ public sealed partial class SettingsPage : Page
             Title = title,
             Content = message,
             PrimaryButtonText = primaryText,
-            CloseButtonText = "Cancel",
+            CloseButtonText = "取消",
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = XamlRoot,
         };

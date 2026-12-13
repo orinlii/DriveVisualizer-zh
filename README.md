@@ -1,4 +1,27 @@
-# DriveVisualizer
+# DriveVisualizer（中文版）
+
+> **非官方中文修改版。** 原项目：[guscatalano/DriveVisualizer](https://github.com/guscatalano/DriveVisualizer)（MIT 许可，作者 Gus Catalano）。
+> 本仓库在原项目基础上做了界面汉化、C 盘名词解释和新图标；未改动部分的版权归原作者所有。
+
+## 这个版本改了什么
+
+| 改动 | 说明 |
+|---|---|
+| 界面全中文 | 工具栏、列表表头、右键菜单、设置页、HTML 报告、历史图表、对话框全部汉化；9 种文件类别名也改成中文 |
+| C 盘名词解释 | 列表里每个系统名词直接显示“中文名（英文原名）+ 它是干什么的 + 能不能删”，不用再查文档。内置约 90 条规则（18 条按完整路径匹配 + 70 条按名字匹配），实现见 `DriveVisualizer.Core/SystemNotes.cs` |
+| 新图标 | 替换了 Windows 默认的灰色窗口图标，任务栏、开始菜单、“已安装的应用”列表都会显示 |
+| 安装包 | MSI 版本号 1.0.2，安装包在 Releases 里下载 |
+| 测试同步 | 单元测试里断言的界面文字同步改成中文，32 个测试全部通过 |
+
+没有改的地方：AI 助手接口（MCP）给 AI 读的工具描述仍是英文；快照日志文件里写进去的文字仍是英文。
+
+## 许可
+
+本仓库沿用原项目的 MIT 许可，原作者的版权声明必须保留，见 [LICENSE](LICENSE)。
+
+---
+
+## 原项目 README（英文原文）
 
 See what's eating your disk. A fast, WinDirStat-style disk usage analyzer for Windows, built with WinUI 3 and Win2D.
 

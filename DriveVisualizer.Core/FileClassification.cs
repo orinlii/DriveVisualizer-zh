@@ -21,15 +21,15 @@ public static class FileClassification
 {
     public static readonly string[] DisplayNames =
     [
-        "Apps & libraries",
-        "Archives",
-        "Pictures",
-        "Documents",
-        "Temp & logs",
-        "Code & dev",
-        "Disk images & VMs",
-        "Video & audio",
-        "Other",
+        "应用程序与库",
+        "压缩包",
+        "图片",
+        "文档",
+        "临时文件与日志",
+        "代码与开发文件",
+        "磁盘镜像与虚拟机",
+        "视频与音频",
+        "其他",
     ];
 
     public static int CategoryCount => DisplayNames.Length;

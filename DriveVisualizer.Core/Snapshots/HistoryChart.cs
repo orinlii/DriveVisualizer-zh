@@ -27,9 +27,9 @@ public static class HistoryChart
 
         sb.Append($$"""
             <!doctype html>
-            <html lang="en"><head><meta charset="utf-8">
+            <html lang="zh-CN"><head><meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>Size history — {{WebUtility.HtmlEncode(target)}}</title>
+            <title>大小历史 — {{WebUtility.HtmlEncode(target)}}</title>
             <style>
               :root {
                 color-scheme: light dark;
@@ -62,7 +62,7 @@ public static class HistoryChart
             </style></head><body><div class="page">
             """);
 
-        sb.Append($"<h1>Size history</h1><div class=\"muted\">{WebUtility.HtmlEncode(target)} — {ordered.Count} snapshots</div>");
+        sb.Append($"<h1>大小历史</h1><div class=\"muted\">{WebUtility.HtmlEncode(target)} — 共 {ordered.Count} 份快照</div>");
 
         AppendChart(sb, ordered);
         AppendLegend(sb, ordered);
@@ -71,7 +71,7 @@ public static class HistoryChart
         AppendCategoryBreakdown(sb, ordered);
         AppendDailyChanges(sb, ordered);
 
-        sb.Append("<p class=\"muted\" style=\"margin-top:24px;font-size:12px\">Snapshot cadence and retention are configured in Settings; entries accumulate while scans run (or via the background task).</p>");
+        sb.Append("<p class=\"muted\" style=\"margin-top:24px;font-size:12px\">快照的频率和保留时长在“设置”里改；只要在扫描（或后台任务在跑），数据就会不断累积。</p>");
         sb.Append("</div></body></html>");
         return sb.ToString();
     }
@@ -82,7 +82,7 @@ public static class HistoryChart
         float svgW = plotW + padL + 10, svgH = plotH + padB + padT;
         long max = Math.Max(1, ordered.Max(s => s.TotalAllocated));
 
-        sb.Append($"<div class=\"card\"><svg width=\"{svgW}\" height=\"{svgH}\" viewBox=\"0 0 {svgW} {svgH}\" role=\"img\" aria-label=\"Total size per day, stacked by category\">");
+        sb.Append($"<div class=\"card\"><svg width=\"{svgW}\" height=\"{svgH}\" viewBox=\"0 0 {svgW} {svgH}\" role=\"img\" aria-label=\"每天的总大小，按类别堆叠\">");
 
         // Horizontal gridlines + byte labels.
         for (int g = 0; g <= 4; g++)
@@ -145,7 +145,7 @@ public static class HistoryChart
 
     private static void AppendTable(StringBuilder sb, List<ScanSnapshot> ordered)
     {
-        sb.Append("<h2 style=\"font-size:16px;margin:24px 0 8px\">Per snapshot</h2><table><thead><tr><th>Taken</th><th>Total</th><th>Change</th><th>Files</th></tr></thead><tbody>");
+        sb.Append("<h2 style=\"font-size:16px;margin:24px 0 8px\">每份快照</h2><table><thead><tr><th>时间</th><th>总大小</th><th>变化</th><th>文件数</th></tr></thead><tbody>");
         for (int i = 0; i < ordered.Count; i++)
         {
             var snap = ordered[i];
@@ -177,11 +177,11 @@ public static class HistoryChart
               (latest.MediaType is null ? "" : $" ({WebUtility.HtmlEncode(latest.MediaType)}{(latest.BusType is null ? "" : $", {WebUtility.HtmlEncode(latest.BusType)}")})");
         bool anySmart = withHealth.Any(s => s.DriveHealth!.TemperatureC is not null || s.DriveHealth!.WearPercent is not null);
 
-        sb.Append($"<h2 style=\"font-size:16px;margin:24px 0 8px\">Drive health{disk}</h2>");
-        sb.Append("<table><thead><tr><th>Taken</th><th>Free space</th>");
+        sb.Append($"<h2 style=\"font-size:16px;margin:24px 0 8px\">硬盘健康状况{disk}</h2>");
+        sb.Append("<table><thead><tr><th>时间</th><th>可用空间</th>");
         if (anySmart)
-            sb.Append("<th>Temp</th><th>Wear</th><th>Lifetime written</th>");
-        sb.Append("<th>Status</th></tr></thead><tbody>");
+            sb.Append("<th>温度</th><th>磨损</th><th>累计写入</th>");
+        sb.Append("<th>状态</th></tr></thead><tbody>");
 
         string rowFormat = LabelFormat(ordered) == "M/d" ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm";
         for (int i = 0; i < withHealth.Count; i++)
@@ -218,7 +218,7 @@ public static class HistoryChart
             for (int c = 0; c < s.CategoryBytes.Length && c < used.Length; c++)
                 used[c] |= s.CategoryBytes[c] > 0;
 
-        sb.Append("<h2 style=\"font-size:16px;margin:24px 0 8px\">By category, per snapshot</h2><table><thead><tr><th>Taken</th>");
+        sb.Append("<h2 style=\"font-size:16px;margin:24px 0 8px\">按类别（每份快照）</h2><table><thead><tr><th>时间</th>");
         for (int c = 0; c < used.Length; c++)
             if (used[c])
                 sb.Append($"<th><span class=\"swatch\" style=\"display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--cat{c});margin-right:4px\"></span>{WebUtility.HtmlEncode(FileClassification.DisplayNames[c])}</th>");
@@ -254,8 +254,8 @@ public static class HistoryChart
         if (ordered.Count < 2)
             return;
 
-        sb.Append("<h2 style=\"font-size:16px;margin:24px 0 8px\">What changed between snapshots</h2>");
-        string headingFormat = LabelFormat(ordered) == "M/d" ? "MMM d" : "MMM d HH:mm";
+        sb.Append("<h2 style=\"font-size:16px;margin:24px 0 8px\">快照之间发生了什么变化</h2>");
+        string headingFormat = LabelFormat(ordered) == "M/d" ? "M月d日" : "M月d日 HH:mm";
 
         for (int i = start; i < ordered.Count; i++)
         {
@@ -263,16 +263,16 @@ public static class HistoryChart
             var after = ordered[i];
             long totalDelta = after.TotalAllocated - before.TotalAllocated;
 
-            string totalText = totalDelta == 0 ? "no net change"
+            string totalText = totalDelta == 0 ? "总体没有变化"
                 : $"<span class=\"{(totalDelta > 0 ? "pos" : "neg")}\">{(totalDelta > 0 ? "+" : "−")}{ByteFormatter.Format(Math.Abs(totalDelta))}</span>";
-            sb.Append($"<h3 style=\"font-size:13px;margin:16px 0 4px\" class=\"muted\">{before.TimestampUtc.ToLocalTime().ToString(headingFormat)} → {after.TimestampUtc.ToLocalTime().ToString(headingFormat)} · {totalText}</h3>");
+            sb.Append($"<h3 style=\"font-size:13px;margin:16px 0 4px\" class=\"muted\">{before.TimestampUtc.ToLocalTime().ToString(headingFormat, CultureInfo.InvariantCulture)} → {after.TimestampUtc.ToLocalTime().ToString(headingFormat, CultureInfo.InvariantCulture)} · {totalText}</h3>");
 
             var movers = ComputeDirMovers(before, after, 6);
             var fileMovers = ComputeFileMovers(before, after, 6);
 
             if (movers.Count == 0 && fileMovers.Count == 0)
             {
-                sb.Append("<div class=\"muted\" style=\"font-size:12px\">No changes recorded.</div>");
+                sb.Append("<div class=\"muted\" style=\"font-size:12px\">没有记录到变化。</div>");
                 continue;
             }
             sb.Append("<table><tbody>");
@@ -284,7 +284,7 @@ public static class HistoryChart
                           $"<td style=\"white-space:nowrap\" class=\"{(deltaBytes > 0 ? "pos" : "neg")}\">{(deltaBytes > 0 ? "+" : "−")}{ByteFormatter.Format(Math.Abs(deltaBytes))}</td></tr>");
             sb.Append("</tbody></table>");
         }
-        sb.Append("<div class=\"muted\" style=\"font-size:12px;margin-top:6px\">📄 File changes are tracked among each snapshot's largest files; a file listed as removed may also have shrunk out of that set.</div>");
+        sb.Append("<div class=\"muted\" style=\"font-size:12px;margin-top:6px\">📄 文件变化只在每次快照里最大的那批文件中跟踪；标为“已删除”的文件，也可能只是变小到跌出这批名单。</div>");
     }
 
     /// <summary>Biggest folder-size changes between two snapshots; removed folders count fully negative.</summary>
@@ -308,7 +308,7 @@ public static class HistoryChart
         }
         for (int d = 0; d < before.Directories.Count; d++)
             if (!seen.Contains(beforePaths[d]) && before.Directories[d].AllocatedSize > 0)
-                deltas.Add((beforePaths[d] + "  (removed)", -before.Directories[d].AllocatedSize));
+                deltas.Add((beforePaths[d] + "  （已删除）", -before.Directories[d].AllocatedSize));
 
         return deltas.OrderByDescending(x => Math.Abs(x.Delta)).Take(take).ToList();
     }
@@ -331,7 +331,7 @@ public static class HistoryChart
         }
         foreach (var f in before.TopFiles)
             if (!seen.Contains(f.Path))
-                deltas.Add((f.Path + "  (removed)", -f.AllocatedSize));
+                deltas.Add((f.Path + "  （已删除）", -f.AllocatedSize));
 
         return deltas.OrderByDescending(x => Math.Abs(x.Delta)).Take(take).ToList();
     }

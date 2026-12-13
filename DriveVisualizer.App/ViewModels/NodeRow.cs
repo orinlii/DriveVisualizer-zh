@@ -36,12 +36,16 @@ public sealed partial class NodeRow : ObservableObject
 
     private bool _isExpanded;
 
+    /// <summary>中文名 + 说明 for known Windows system items (Temp, AppData, pagefile.sys …); null otherwise.</summary>
+    private readonly SystemNotes.Note? _note;
+
     public NodeRow(FsNode node, int depth, bool isExpanded, long? delta = null)
     {
         Node = node;
         Depth = depth;
         _isExpanded = isExpanded;
         Delta = delta;
+        _note = SystemNotes.Lookup(node.GetFullPath(), node.Name);
     }
 
     public string DeltaText => Delta is { } d && d != 0
@@ -64,6 +68,16 @@ public sealed partial class NodeRow : ObservableObject
     public bool HasChildren => Node.Children is { Length: > 0 };
 
     public string Name => Node.Name;
+
+    /// <summary>Known system items read as "中文名（English）"; everything else keeps its own name.</summary>
+    public string DisplayName => _note is { } n ? $"{n.ChineseName}（{Node.Name}）" : Node.Name;
+
+    /// <summary>One-line explanation of what the item is for, shown under the name.</summary>
+    public string NoteText => _note is { } n ? $"{n.What}　{n.Advice}" : "";
+
+    public Visibility NoteVisibility => _note is null ? Visibility.Collapsed : Visibility.Visible;
+
+    public string NoteTooltip => _note is { } n ? $"{n.ChineseName}（{Node.Name}）\n{n.What}\n{n.Advice}" : "";
     public string ChevronGlyph => !HasChildren ? "" : IsExpanded ? ChevronDown : ChevronRight;
     public string IconGlyph => Node.IsDirectory ? FolderIcon : FileIcon;
 
@@ -84,7 +98,7 @@ public sealed partial class NodeRow : ObservableObject
     public string SizeTooltip => ByteFormatter.FormatAllUnits(Node.AllocatedSize);
 
     public string DeltaTooltip => Delta is { } d && d != 0
-        ? (d > 0 ? "grew\n" : "shrank\n") + ByteFormatter.FormatAllUnits(Math.Abs(d))
+        ? (d > 0 ? "变大\n" : "变小\n") + ByteFormatter.FormatAllUnits(Math.Abs(d))
         : "";
     public string FilesText => Node.IsDirectory ? Node.SubtreeFileCount.ToString("N0") : "";
 

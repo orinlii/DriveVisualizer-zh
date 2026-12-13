@@ -120,10 +120,10 @@ public static class DriveStats
                     physicalSector = ToLong(d["PhysicalSectorSize"]);
                     media = (ushort?)(d["MediaType"] as ushort?) switch
                     {
-                        3 => "HDD",
-                        4 => "SSD",
-                        5 => "SCM",
-                        _ => "Unspecified",
+                        3 => "机械硬盘（HDD）",
+                        4 => "固态硬盘（SSD）",
+                        5 => "存储级内存（SCM）",
+                        _ => "未指定",
                     };
                     bus = (ushort?)(d["BusType"] as ushort?) switch
                     {
@@ -139,16 +139,16 @@ public static class DriveStats
                         11 => "SATA",
                         12 => "SD",
                         13 => "MMC",
-                        15 => "File-backed virtual",
-                        16 => "Storage Spaces",
+                        15 => "虚拟文件盘",
+                        16 => "存储空间",
                         17 => "NVMe",
-                        _ => "Unknown",
+                        _ => "未知",
                     };
                     health = (ushort?)(d["HealthStatus"] as ushort?) switch
                     {
-                        0 => "Healthy",
-                        1 => "Warning",
-                        2 => "Unhealthy",
+                        0 => "健康",
+                        1 => "警告",
+                        2 => "不健康",
                         _ => null,
                     };
                     if (d["SpindleSpeed"] is uint s && s > 0 && s != uint.MaxValue)
@@ -224,14 +224,14 @@ public static class DriveStats
         {
             return gptType.Trim('{', '}').ToLowerInvariant() switch
             {
-                "c12a7328-f81f-11d2-ba4b-00a0c93ec93b" => "EFI System",
-                "e3c9e316-0b5c-4db8-817d-f92df00215ae" => "Microsoft Reserved",
-                "ebd0a0a2-b9e5-4433-87c0-68b6b72699c7" => "Basic data",
-                "de94bba4-06d1-4d40-a16a-bfd50179d6ac" => "Recovery",
-                "5808c8aa-7e8f-42e0-85d2-e1e90434cfb3" => "LDM metadata",
-                "af9b60a0-1431-4f62-bc68-3311714a69ad" => "LDM data",
-                "0fc63daf-8483-4772-8e79-3d69d8477de4" => "Linux filesystem",
-                _ => "GPT partition",
+                "c12a7328-f81f-11d2-ba4b-00a0c93ec93b" => "EFI 系统分区",
+                "e3c9e316-0b5c-4db8-817d-f92df00215ae" => "微软保留分区",
+                "ebd0a0a2-b9e5-4433-87c0-68b6b72699c7" => "基本数据分区",
+                "de94bba4-06d1-4d40-a16a-bfd50179d6ac" => "恢复分区",
+                "5808c8aa-7e8f-42e0-85d2-e1e90434cfb3" => "LDM 元数据分区",
+                "af9b60a0-1431-4f62-bc68-3311714a69ad" => "LDM 数据分区",
+                "0fc63daf-8483-4772-8e79-3d69d8477de4" => "Linux 文件系统",
+                _ => "GPT 分区",
             };
         }
         return mbrType switch
@@ -239,11 +239,11 @@ public static class DriveStats
             7 => "NTFS/exFAT",
             11 or 12 => "FAT32",
             14 => "FAT16",
-            0x27 => "Recovery",
-            0x82 => "Linux swap",
-            0x83 => "Linux",
-            null => "Partition",
-            _ => $"MBR type {mbrType}",
+            0x27 => "恢复分区",
+            0x82 => "Linux 交换分区",
+            0x83 => "Linux 分区",
+            null => "分区",
+            _ => $"MBR 类型 {mbrType}",
         };
     }
 
@@ -267,7 +267,7 @@ public static class DriveStats
                 long? readErrors = ToLong(c["ReadErrorsTotal"]);
                 long? writeErrors = ToLong(c["WriteErrorsTotal"]);
                 return new SmartCounters(
-                    Source: "Windows reliability counters",
+                    Source: "Windows 可靠性计数器",
                     CriticalWarning: null,
                     TemperatureC: temp,
                     TemperatureMaxC: tempMax,

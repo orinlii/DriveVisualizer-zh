@@ -76,7 +76,7 @@ public static class NvmeHealth
             long mediaErrors = ReadCounter(160);
 
             return new SmartCounters(
-                Source: "NVMe health log",
+                Source: "NVMe 健康日志",
                 CriticalWarning: DecodeCriticalWarning(critical),
                 TemperatureC: temperatureC is > -60 and < 200 ? temperatureC : null,
                 TemperatureMaxC: null,
@@ -100,11 +100,11 @@ public static class NvmeHealth
         if (flags == 0)
             return null;
         var reasons = new List<string>(3);
-        if ((flags & 0x01) != 0) reasons.Add("spare capacity low");
-        if ((flags & 0x02) != 0) reasons.Add("temperature out of range");
-        if ((flags & 0x04) != 0) reasons.Add("media degraded");
-        if ((flags & 0x08) != 0) reasons.Add("read-only mode");
-        if ((flags & 0x10) != 0) reasons.Add("volatile memory backup failed");
+        if ((flags & 0x01) != 0) reasons.Add("备用空间不足");
+        if ((flags & 0x02) != 0) reasons.Add("温度超出范围");
+        if ((flags & 0x04) != 0) reasons.Add("介质老化");
+        if ((flags & 0x08) != 0) reasons.Add("只读模式");
+        if ((flags & 0x10) != 0) reasons.Add("断电缓存备份失败");
         return reasons.Count > 0 ? string.Join(", ", reasons) : $"0x{flags:X2}";
     }
 }

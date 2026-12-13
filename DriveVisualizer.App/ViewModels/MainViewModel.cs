@@ -92,8 +92,8 @@ public partial class MainViewModel : ObservableObject
         if (value)
         {
             var (bytes, count) = CleanupHeuristics.MarkCandidates(_root);
-            StatusText = $"Cleanup candidates: {ByteFormatter.Format(bytes)} in {count:N0} files " +
-                         "(temp folders, caches, logs, recycle bin, node_modules)";
+            StatusText = $"可清理的东西：{ByteFormatter.Format(bytes)}，共 {count:N0} 个文件" +
+                         "（临时文件夹、缓存、日志、回收站、node_modules 依赖包）";
         }
         RebuildAllRows();
     }
@@ -172,7 +172,7 @@ public partial class MainViewModel : ObservableObject
 
         if (DateTime.UtcNow - newestUtc >= period)
         {
-            StatusText = $"Automatic snapshot: rescanning {target}…";
+            StatusText = $"自动快照：正在重新扫描 {target}…";
             ScanOrStopCommand.Execute(null);
         }
     }
@@ -250,7 +250,7 @@ public partial class MainViewModel : ObservableObject
 
     public ColumnPrefs Prefs => ColumnPrefs.Instance;
 
-    public string ScanButtonText => IsScanning ? "Stop" : "Scan";
+    public string ScanButtonText => IsScanning ? "停止" : "扫描";
     public bool IsNotScanning => !IsScanning;
 
     /// <summary>The app's single live instance, so the embedded MCP server can see the current scan.</summary>
@@ -261,7 +261,7 @@ public partial class MainViewModel : ObservableObject
         Current = this;
         Rows = [];
         Categories = [];
-        StatusText = "Pick a drive or folder and press Scan.";
+        StatusText = "先在上面选一个盘或文件夹，然后点“扫描”。";
         SelectionText = "";
         ChangeBaselineText = "";
 
@@ -353,10 +353,10 @@ public partial class MainViewModel : ObservableObject
             ScanRoot = _root;
 
             var stats = _scanner.Statistics;
-            string denied = stats.AccessDenied > 0 ? $" — {stats.AccessDenied:N0} folders not readable" : "";
-            string cancelled = result.WasCancelled ? " (stopped — partial results)" : "";
-            StatusText = $"{stats.Files:N0} files, {stats.Directories:N0} folders, " +
-                         $"{ByteFormatter.Format(_root.AllocatedSize)} in {result.Elapsed.TotalSeconds:F1}s{denied}{cancelled}";
+            string denied = stats.AccessDenied > 0 ? $" — 有 {stats.AccessDenied:N0} 个文件夹没有权限读取" : "";
+            string cancelled = result.WasCancelled ? "（已停止 — 只包含扫到的部分）" : "";
+            StatusText = $"{stats.Files:N0} 个文件，{stats.Directories:N0} 个文件夹，" +
+                         $"{ByteFormatter.Format(_root.AllocatedSize)}，用时 {result.Elapsed.TotalSeconds:F1} 秒{denied}{cancelled}";
 
             if (!result.WasCancelled)
             {
@@ -407,15 +407,15 @@ public partial class MainViewModel : ObservableObject
                 _dirDeltas = deltas;
                 if (deltas is not null && previous is not null)
                 {
-                    ChangeBaselineText = $"vs scan from {previous.TimestampUtc.ToLocalTime():g}";
+                    ChangeBaselineText = $"对比 {previous.TimestampUtc.ToLocalTime():g} 的那次扫描";
                     RebuildAllRows(); // repopulate the Change column now that deltas exist
-                    StatusText += $" — Change {ChangeBaselineText}";
+                    StatusText += $" — “变化”列{ChangeBaselineText}";
                 }
             }
         }
         catch (Exception ex)
         {
-            StatusText = $"Scan failed: {ex.Message}";
+            StatusText = $"扫描失败：{ex.Message}";
         }
         finally
         {
@@ -437,7 +437,7 @@ public partial class MainViewModel : ObservableObject
             Prefs.FitToLargestValue(_root.AllocatedSize);
 
         var s = scanner.Statistics;
-        StatusText = $"Scanning…  {s.Files:N0} files, {s.Directories:N0} folders, " +
+        StatusText = $"正在扫描…  {s.Files:N0} 个文件，{s.Directories:N0} 个文件夹，" +
                      $"{ByteFormatter.Format(s.LogicalBytes)}";
 
         // Adopt the live tree on the first tick so the list builds while scanning.
@@ -622,7 +622,7 @@ public partial class MainViewModel : ObservableObject
         {
             StartWatcher();
             if (_watcher is not null)
-                StatusText = $"Watching {_root?.Name} for changes";
+                StatusText = $"正在监视 {_root?.Name} 的变化";
         }
         else
         {
@@ -652,7 +652,7 @@ public partial class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = $"Could not watch for changes: {ex.Message}";
+            StatusText = $"无法监视变化：{ex.Message}";
             WatchForChanges = false;
         }
     }
@@ -686,7 +686,7 @@ public partial class MainViewModel : ObservableObject
         if (_watcherOverflowed)
         {
             _watcherOverflowed = false;
-            StatusText = "Many changes detected — consider a full rescan.";
+            StatusText = "检测到大量变化 — 建议重新完整扫描一次。";
         }
 
         List<string> dirs;
@@ -715,7 +715,7 @@ public partial class MainViewModel : ObservableObject
             if (refreshed > 0)
             {
                 AfterTreeMutation();
-                StatusText = $"Auto-refreshed {refreshed} changed folder{(refreshed == 1 ? "" : "s")} — {ByteFormatter.Format(_root.AllocatedSize)} total";
+                StatusText = $"已自动刷新 {refreshed} 个有变化的文件夹 — 合计 {ByteFormatter.Format(_root.AllocatedSize)}";
             }
         }
         finally
@@ -755,15 +755,15 @@ public partial class MainViewModel : ObservableObject
         _refreshBusy = true;
         try
         {
-            StatusText = $"Rescanning {dir.Name}…";
+            StatusText = $"正在重新扫描 {dir.Name}…";
             if (await RefreshFolderCoreAsync(dir))
             {
                 AfterTreeMutation();
-                StatusText = $"Rescanned {dir.Name} — now {ByteFormatter.Format(dir.AllocatedSize)}";
+                StatusText = $"已重新扫描 {dir.Name} — 现在是 {ByteFormatter.Format(dir.AllocatedSize)}";
             }
             else
             {
-                StatusText = $"Could not rescan {dir.Name}";
+                StatusText = $"无法重新扫描 {dir.Name}（可能没有权限，或它是个链接）";
             }
         }
         finally
