@@ -50,6 +50,12 @@ jobs:
           -p:PublishTrimmed=false -p:PublishReadyToRun=false
           -o artifacts\publish
 
+      - name: Stage icon and license for the MSI
+        shell: pwsh
+        run: |
+          Copy-Item DriveVisualizer.App\Assets\AppIcon.ico artifacts\publish\AppIcon.ico
+          Copy-Item LICENSE artifacts\publish\LICENSE.txt
+
       - name: Build MSI (WiX 5)
         run: |
           dotnet tool install --global wix --version 5.0.2
